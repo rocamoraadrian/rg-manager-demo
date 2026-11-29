@@ -2,22 +2,292 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>RG Manager - Pruebas</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#131b2e">
+<title>RG Manager</title>
 <style>
-  body{font-family:system-ui,sans-serif;margin:0;padding:20px;background:#f8f9ff;color:#0b1c30}
-  h1{font-size:22px;margin:0 0 6px}
-  p{font-size:14px;color:#45464d;margin:0 0 16px}
-  a.card{display:block;background:#fff;border-radius:12px;padding:16px;margin-bottom:12px;text-decoration:none;color:#0b1c30;box-shadow:0 1px 3px rgba(0,0,0,.08);font-weight:600}
-  a.card small{display:block;font-weight:400;color:#45464d;margin-top:4px}
+  :root{--p:#131b2e;--acc:#9d431f;--bg:#f8f9ff;--card:#fff;--txt:#0b1c30;--mut:#45464d;--line:#e5eeff}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--txt);padding-bottom:70px}
+  header{background:var(--p);color:#fff;padding:14px 16px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:5}
+  header h1{font-size:18px;margin:0}
+  main{padding:14px;max-width:640px;margin:0 auto}
+  .card{background:var(--card);border-radius:12px;padding:14px;margin-bottom:12px;box-shadow:0 1px 3px rgba(0,0,0,.06)}
+  h2{font-size:17px;margin:14px 0 8px}
+  h3{font-size:15px;margin:0 0 8px}
+  input,select{width:100%;padding:11px;border:1px solid #c6c6cd;border-radius:8px;font-size:16px;margin-bottom:8px;background:#fff}
+  button{background:var(--acc);color:#fff;border:0;border-radius:8px;padding:11px 14px;font-size:15px;font-weight:600;width:100%;cursor:pointer}
+  button.sec{background:#e5eeff;color:var(--txt)}
+  button.sm{width:auto;padding:6px 10px;font-size:13px}
+  .row{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--line);gap:8px}
+  .row:last-child{border-bottom:0}
+  .mut{color:var(--mut);font-size:13px}
+  .err{color:#ba1a1a;font-size:14px;margin:6px 0}
+  .ok{color:#0a7a4b;font-size:14px;margin:6px 0}
+  nav{position:fixed;bottom:0;left:0;right:0;background:#fff;display:flex;border-top:1px solid #c6c6cd;z-index:5}
+  nav button{background:none;color:var(--mut);font-size:12px;font-weight:600;padding:10px 0;border-radius:0}
+  nav button.on{color:var(--acc)}
+  .hide{display:none!important}
+  .chip{display:inline-block;background:#e5eeff;border-radius:99px;padding:3px 9px;font-size:12px}
+  .wrap{display:flex;gap:8px}
+  .wrap>*{flex:1}
+  a{color:var(--acc)}
 </style>
 </head>
 <body>
-<h1>RG Manager · Pantallas de prueba</h1>
-<p>Abre cada pantalla. Los datos son de demostración.</p>
-<a class="card" href="inicio.html">Panel principal<small>Inicio, accesos rápidos, agenda</small></a>
-<a class="card" href="clientes.html">Clientes<small>Listado, fichas y alta de cliente</small></a>
-<a class="card" href="ficha-obra.html">Ficha de obra<small>Detalle de obra y fotos</small></a>
-<a class="card" href="presupuestos.html">Presupuestos<small>Lista y estados (borrador, enviado...)</small></a>
+
+<!-- LOGIN -->
+<section id="auth" class="hide" style="padding:30px 18px;max-width:420px;margin:0 auto">
+  <h1 style="color:var(--p)">RG Manager</h1>
+  <p class="mut">Entra con tu correo y contraseña.</p>
+  <div class="card">
+    <input id="email" type="email" placeholder="Correo electrónico" autocomplete="email">
+    <input id="pass" type="password" placeholder="Contraseña (mínimo 6)" autocomplete="current-password">
+    <div class="wrap">
+      <button id="btnLogin">Entrar</button>
+      <button id="btnSignup" class="sec">Crear cuenta</button>
+    </div>
+    <p id="authMsg" class="err"></p>
+  </div>
+</section>
+
+<!-- APP -->
+<div id="app" class="hide">
+  <header>
+    <h1>RG Manager</h1>
+    <button class="sm sec" id="btnOut">Salir</button>
+  </header>
+  <main>
+
+    <!-- CLIENTES -->
+    <section id="s-clientes">
+      <div class="card">
+        <h3>Nuevo cliente</h3>
+        <input id="cNombre" placeholder="Nombre *">
+        <input id="cTel" placeholder="Teléfono">
+        <input id="cEmail" placeholder="Email">
+        <input id="cDir" placeholder="Dirección">
+        <button id="btnAddCliente">Guardar cliente</button>
+        <p id="cMsg" class="err"></p>
+      </div>
+      <div class="card">
+        <h3>Clientes</h3>
+        <div id="listClientes"></div>
+      </div>
+    </section>
+
+    <!-- DETALLE CLIENTE -->
+    <section id="s-detalle" class="hide">
+      <button class="sec" id="btnBack" style="margin-bottom:10px">← Volver a clientes</button>
+      <div class="card">
+        <h2 id="dNombre" style="margin-top:0"></h2>
+        <div class="mut" id="dInfo"></div>
+      </div>
+
+      <div class="card">
+        <h3>Obras</h3>
+        <div id="dObras"></div>
+        <input id="oNombre" placeholder="Nombre de la obra *" style="margin-top:8px">
+        <input id="oDir" placeholder="Dirección de la obra">
+        <button id="btnAddObra">Añadir obra</button>
+      </div>
+
+      <div class="card">
+        <h3>Presupuestos</h3>
+        <div id="dPres"></div>
+        <input id="pNum" placeholder="Número (ej. P-001)" style="margin-top:8px">
+        <input id="pImp" type="number" step="0.01" placeholder="Importe (€)">
+        <select id="pObra"><option value="">Sin obra asociada</option></select>
+        <button id="btnAddPres">Añadir presupuesto</button>
+      </div>
+
+      <div class="card">
+        <h3>Documentos (facturas, fotos, PDF)</h3>
+        <div id="dDocs"></div>
+        <select id="dObraSel" style="margin-top:8px"><option value="">Sin obra</option></select>
+        <input id="dFile" type="file" accept="image/*,application/pdf" style="margin-top:6px">
+        <button id="btnUpload">Subir archivo</button>
+        <p id="dMsg" class="err"></p>
+      </div>
+    </section>
+
+    <!-- OBRAS -->
+    <section id="s-obras" class="hide">
+      <div class="card"><h3>Todas las obras</h3><div id="listObras"></div></div>
+    </section>
+
+    <!-- PRESUPUESTOS -->
+    <section id="s-pres" class="hide">
+      <div class="card"><h3>Todos los presupuestos</h3><div id="listPres"></div></div>
+    </section>
+
+    <!-- DOCUMENTOS -->
+    <section id="s-docs" class="hide">
+      <div class="card"><h3>Todos los documentos</h3><div id="listDocs"></div></div>
+    </section>
+  </main>
+
+  <nav>
+    <button data-tab="clientes" class="on">Clientes</button>
+    <button data-tab="obras">Obras</button>
+    <button data-tab="pres">Presupuestos</button>
+    <button data-tab="docs">Documentos</button>
+  </nav>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="config.js"></script>
+<script>
+const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const eur = n => Number(n||0).toLocaleString('es-ES',{style:'currency',currency:'EUR'});
+let cur = null;      // cliente abierto
+let clientes = [], obras = [];
+
+/* ---------- AUTH ---------- */
+async function login(){
+  $('authMsg').textContent='';
+  const {error} = await sb.auth.signInWithPassword({email:$('email').value.trim(), password:$('pass').value});
+  if(error) $('authMsg').textContent = 'No se pudo entrar: ' + error.message;
+}
+async function signup(){
+  $('authMsg').textContent='';
+  const {data, error} = await sb.auth.signUp({email:$('email').value.trim(), password:$('pass').value});
+  if(error){ $('authMsg').textContent = 'Error: ' + error.message; return; }
+  $('authMsg').className='ok';
+  $('authMsg').textContent = data.session ? 'Cuenta creada.' : 'Cuenta creada. Revisa tu correo para confirmarla.';
+}
+$('btnLogin').onclick = login;
+$('btnSignup').onclick = signup;
+$('btnOut').onclick = () => sb.auth.signOut();
+
+sb.auth.onAuthStateChange((_e, session) => {
+  if(session){ $('auth').classList.add('hide'); $('app').classList.remove('hide'); loadAll(); }
+  else { $('app').classList.add('hide'); $('auth').classList.remove('hide'); }
+});
+
+/* ---------- NAV ---------- */
+function tab(name){
+  ['clientes','detalle','obras','pres','docs'].forEach(s => $('s-'+s).classList.add('hide'));
+  const map = {clientes:'s-clientes', obras:'s-obras', pres:'s-pres', docs:'s-docs'};
+  $(map[name]).classList.remove('hide');
+  document.querySelectorAll('nav button').forEach(b => b.classList.toggle('on', b.dataset.tab===name));
+  if(name==='obras') renderTodasObras();
+  if(name==='pres') renderTodosPres();
+  if(name==='docs') renderTodosDocs();
+}
+document.querySelectorAll('nav button').forEach(b => b.onclick = () => tab(b.dataset.tab));
+
+/* ---------- CARGA ---------- */
+async function loadAll(){
+  const [c, o] = await Promise.all([
+    sb.from('clientes').select('*').order('created_at',{ascending:false}),
+    sb.from('obras').select('*').order('created_at',{ascending:false})
+  ]);
+  clientes = c.data || []; obras = o.data || [];
+  renderClientes();
+}
+
+/* ---------- CLIENTES ---------- */
+function renderClientes(){
+  $('listClientes').innerHTML = clientes.length ? clientes.map(c => `
+    <div class="row" style="cursor:pointer" data-id="${c.id}">
+      <div><b>${esc(c.nombre)}</b><div class="mut">${esc(c.telefono||'')} ${esc(c.direccion||'')}</div></div>
+      <span class="chip">Abrir ›</span>
+    </div>`).join('') : '<p class="mut">Todavía no hay clientes.</p>';
+  document.querySelectorAll('#listClientes .row').forEach(r => r.onclick = () => abrirCliente(r.dataset.id));
+}
+$('btnAddCliente').onclick = async () => {
+  $('cMsg').textContent='';
+  const nombre = $('cNombre').value.trim();
+  if(!nombre){ $('cMsg').textContent='Pon al menos el nombre.'; return; }
+  const {error} = await sb.from('clientes').insert({nombre, telefono:$('cTel').value, email:$('cEmail').value, direccion:$('cDir').value});
+  if(error){ $('cMsg').textContent = error.message; return; }
+  ['cNombre','cTel','cEmail','cDir'].forEach(i => $(i).value='');
+  loadAll();
+};
+
+/* ---------- DETALLE ---------- */
+async function abrirCliente(id){
+  cur = clientes.find(c => c.id===id);
+  $('dNombre').textContent = cur.nombre;
+  $('dInfo').textContent = [cur.telefono, cur.email, cur.direccion].filter(Boolean).join(' · ');
+  $('s-clientes').classList.add('hide'); $('s-detalle').classList.remove('hide');
+  await refrescarDetalle();
+}
+async function refrescarDetalle(){
+  const cid = cur.id;
+  const [o, p, d] = await Promise.all([
+    sb.from('obras').select('*').eq('cliente_id',cid).order('created_at',{ascending:false}),
+    sb.from('presupuestos').select('*').eq('cliente_id',cid).order('created_at',{ascending:false}),
+    sb.from('documentos').select('*').eq('cliente_id',cid).order('created_at',{ascending:false})
+  ]);
+  const obrasC = o.data||[];
+  $('dObras').innerHTML = obrasC.length ? obrasC.map(x => `<div class="row"><div><b>${esc(x.nombre)}</b><div class="mut">${esc(x.direccion||'')} · ${esc(x.estado)}</div></div><button class="sm sec" onclick="borrar('obras','${x.id}')">Borrar</button></div>`).join('') : '<p class="mut">Sin obras.</p>';
+  $('pObra').innerHTML = '<option value="">Sin obra asociada</option>' + obrasC.map(x => `<option value="${x.id}">${esc(x.nombre)}</option>`).join('');
+  $('dObraSel').innerHTML = '<option value="">Sin obra</option>' + obrasC.map(x => `<option value="${x.id}">${esc(x.nombre)}</option>`).join('');
+  $('dPres').innerHTML = (p.data||[]).length ? p.data.map(x => `<div class="row"><div><b>${esc(x.numero||'Sin número')}</b> <span class="chip">${esc(x.estado)}</span><div class="mut">${eur(x.importe)}</div></div><button class="sm sec" onclick="borrar('presupuestos','${x.id}')">Borrar</button></div>`).join('') : '<p class="mut">Sin presupuestos.</p>';
+  $('dDocs').innerHTML = (d.data||[]).length ? d.data.map(x => `<div class="row"><div><a href="#" onclick="abrirDoc('${x.id}');return false">${esc(x.nombre)}</a><div class="mut">${new Date(x.created_at).toLocaleDateString('es-ES')}</div></div><button class="sm sec" onclick="borrarDoc('${x.id}')">Borrar</button></div>`).join('') : '<p class="mut">Sin documentos.</p>';
+}
+$('btnBack').onclick = () => { $('s-detalle').classList.add('hide'); $('s-clientes').classList.remove('hide'); };
+
+$('btnAddObra').onclick = async () => {
+  if(!$('oNombre').value.trim()) return;
+  await sb.from('obras').insert({cliente_id:cur.id, nombre:$('oNombre').value.trim(), direccion:$('oDir').value});
+  $('oNombre').value=''; $('oDir').value=''; await loadAll(); refrescarDetalle();
+};
+$('btnAddPres').onclick = async () => {
+  await sb.from('presupuestos').insert({cliente_id:cur.id, obra_id:$('pObra').value||null, numero:$('pNum').value, importe:$('pImp').value||0});
+  $('pNum').value=''; $('pImp').value=''; refrescarDetalle();
+};
+
+/* ---------- DOCUMENTOS ---------- */
+$('btnUpload').onclick = async () => {
+  $('dMsg').textContent='';
+  const f = $('dFile').files[0];
+  if(!f){ $('dMsg').textContent='Elige un archivo.'; return; }
+  const {data:{user}} = await sb.auth.getUser();
+  const ruta = `${user.id}/${cur.id}/${Date.now()}_${f.name.replace(/[^\w.\-]/g,'_')}`;
+  const up = await sb.storage.from('documentos').upload(ruta, f, {contentType:f.type});
+  if(up.error){ $('dMsg').textContent = 'Error al subir: ' + up.error.message; return; }
+  const ins = await sb.from('documentos').insert({cliente_id:cur.id, obra_id:$('dObraSel').value||null, nombre:f.name, ruta, tipo:f.type});
+  if(ins.error){ $('dMsg').textContent = ins.error.message; return; }
+  $('dFile').value=''; $('dMsg').className='ok'; $('dMsg').textContent='Archivo guardado.';
+  refrescarDetalle();
+};
+async function abrirDoc(id){
+  const {data} = await sb.from('documentos').select('ruta').eq('id',id).single();
+  const {data:s, error} = await sb.storage.from('documentos').createSignedUrl(data.ruta, 300);
+  if(error){ alert('No se pudo abrir: ' + error.message); return; }
+  window.open(s.signedUrl,'_blank');
+}
+async function borrarDoc(id){
+  if(!confirm('¿Borrar este documento?')) return;
+  const {data} = await sb.from('documentos').select('ruta').eq('id',id).single();
+  await sb.storage.from('documentos').remove([data.ruta]);
+  await sb.from('documentos').delete().eq('id',id);
+  refrescarDetalle();
+}
+async function borrar(tabla, id){
+  if(!confirm('¿Borrar?')) return;
+  await sb.from(tabla).delete().eq('id',id);
+  await loadAll(); refrescarDetalle();
+}
+
+/* ---------- LISTAS GLOBALES ---------- */
+async function renderTodasObras(){
+  const {data} = await sb.from('obras').select('*, clientes(nombre)').order('created_at',{ascending:false});
+  $('listObras').innerHTML = (data||[]).map(x => `<div class="row"><div><b>${esc(x.nombre)}</b><div class="mut">${esc(x.clientes?.nombre||'')}</div></div></div>`).join('') || '<p class="mut">Sin obras.</p>';
+}
+async function renderTodosPres(){
+  const {data} = await sb.from('presupuestos').select('*, clientes(nombre)').order('created_at',{ascending:false});
+  $('listPres').innerHTML = (data||[]).map(x => `<div class="row"><div><b>${esc(x.numero||'Sin número')}</b> <span class="chip">${esc(x.estado)}</span><div class="mut">${esc(x.clientes?.nombre||'')} · ${eur(x.importe)}</div></div></div>`).join('') || '<p class="mut">Sin presupuestos.</p>';
+}
+async function renderTodosDocs(){
+  const {data} = await sb.from('documentos').select('*, clientes(nombre)').order('created_at',{ascending:false});
+  $('listDocs').innerHTML = (data||[]).map(x => `<div class="row"><div><a href="#" onclick="abrirDoc('${x.id}');return false">${esc(x.nombre)}</a><div class="mut">${esc(x.clientes?.nombre||'')}</div></div></div>`).join('') || '<p class="mut">Sin documentos.</p>';
+}
+</script>
 </body>
 </html>
