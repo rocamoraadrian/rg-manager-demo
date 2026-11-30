@@ -55,7 +55,6 @@
 <div id="app" class="hide">
   <header>
     <h1>RG Manager</h1>
-    <button class="sm sec" id="btnOut">Salir</button>
   </header>
   <main>
 
@@ -82,6 +81,7 @@
       <div class="card">
         <h2 id="dNombre" style="margin-top:0"></h2>
         <div class="mut" id="dInfo"></div>
+        <button class="sec sm" style="margin-top:10px" onclick="borrarCliente()">Borrar cliente</button>
       </div>
 
       <div class="card">
@@ -160,12 +160,19 @@ async function signup(){
 }
 $('btnLogin').onclick = login;
 $('btnSignup').onclick = signup;
-$('btnOut').onclick = () => sb.auth.signOut();
 
-sb.auth.onAuthStateChange((_e, session) => {
-  if(session){ $('auth').classList.add('hide'); $('app').classList.remove('hide'); loadAll(); }
-  else { $('app').classList.add('hide'); $('auth').classList.remove('hide'); }
-});
+// Entrada sin registro: si no hay sesión, se crea un acceso anónimo automático.
+async function init(){
+  const {data:{session}} = await sb.auth.getSession();
+  if(!session){
+    const {error} = await sb.auth.signInAnonymously();
+    if(error){ alert('No se pudo abrir la app: ' + error.message); return; }
+  }
+  $('auth').classList.add('hide');
+  $('app').classList.remove('hide');
+  loadAll();
+}
+init();
 
 /* ---------- NAV ---------- */
 function tab(name){
@@ -191,6 +198,13 @@ async function loadAll(){
 
 /* ---------- CLIENTES ---------- */
 function renderClientes(){
+  if(!clientes.length){
+    $('listClientes').innerHTML = `<p class="mut">Todavía no tienes clientes.</p>
+      <button class="sec" id="btnEjemplo">Cargar un cliente de ejemplo</button>
+      <p class="mut" style="margin-top:8px">Crea un cliente, una obra, un presupuesto y un documento de prueba. Puedes borrarlo después.</p>`;
+    $('btnEjemplo').onclick = cargarEjemplo;
+    return;
+  }
   $('listClientes').innerHTML = clientes.length ? clientes.map(c => `
     <div class="row" style="cursor:pointer" data-id="${c.id}">
       <div><b>${esc(c.nombre)}</b><div class="mut">${esc(c.telefono||'')} ${esc(c.direccion||'')}</div></div>
@@ -231,6 +245,22 @@ async function refrescarDetalle(){
   $('dDocs').innerHTML = (d.data||[]).length ? d.data.map(x => `<div class="row"><div><a href="#" onclick="abrirDoc('${x.id}');return false">${esc(x.nombre)}</a><div class="mut">${new Date(x.created_at).toLocaleDateString('es-ES')}</div></div><button class="sm sec" onclick="borrarDoc('${x.id}')">Borrar</button></div>`).join('') : '<p class="mut">Sin documentos.</p>';
 }
 $('btnBack').onclick = () => { $('s-detalle').classList.add('hide'); $('s-clientes').classList.remove('hide'); };
+
+async function cargarEjemplo(){
+  const {data:c, error} = await sb.from('clientes').insert({nombre:'Cliente de ejemplo', telefono:'600000000', email:'ejemplo@correo.com', direccion:'Calle Ejemplo 1'}).select().single();
+  if(error){ alert('Error: ' + error.message); return; }
+  const {data:o} = await sb.from('obras').insert({cliente_id:c.id, nombre:'Reforma de baño (ejemplo)', direccion:'Calle Ejemplo 1', estado:'en_marcha'}).select().single();
+  await sb.from('presupuestos').insert({cliente_id:c.id, obra_id:o?.id||null, numero:'P-001', importe:1500, estado:'enviado'});
+  await loadAll();
+}
+async function borrarCliente(){
+  if(!confirm('¿Borrar este cliente y todas sus obras, presupuestos y documentos?')) return;
+  const {data:docs} = await sb.from('documentos').select('ruta').eq('cliente_id',cur.id);
+  if(docs && docs.length) await sb.storage.from('documentos').remove(docs.map(d => d.ruta));
+  await sb.from('clientes').delete().eq('id',cur.id);
+  $('s-detalle').classList.add('hide'); $('s-clientes').classList.remove('hide');
+  await loadAll();
+}
 
 $('btnAddObra').onclick = async () => {
   if(!$('oNombre').value.trim()) return;
