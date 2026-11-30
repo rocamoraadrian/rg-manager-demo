@@ -96,16 +96,29 @@
         <h3>Presupuestos</h3>
         <div id="dPres"></div>
         <input id="pNum" placeholder="Número (ej. P-001)" style="margin-top:8px">
-        <input id="pImp" type="number" step="0.01" placeholder="Importe (€)">
+        <input id="pImp" type="number" step="0.01" placeholder="Importe base (€, sin IVA)">
+        <div class="wrap"><input id="pIva" type="number" step="0.01" placeholder="IVA %" value="21"><input id="pIrpf" type="number" step="0.01" placeholder="IRPF %" value="24"></div>
         <select id="pObra"><option value="">Sin obra asociada</option></select>
         <button id="btnAddPres">Añadir presupuesto</button>
       </div>
 
       <div class="card">
+        <h3>Gastos de obra</h3>
+        <div id="dGastos"></div>
+        <select id="gObra" style="margin-top:8px"><option value="">Sin obra</option></select>
+        <input id="gConcepto" placeholder="Concepto (ej. cable, cambio de tubería)">
+        <input id="gProveedor" placeholder="Proveedor o profesional">
+        <select id="gCat"><option>Materiales</option><option>Electricista</option><option>Fontanero</option><option>Mano de obra</option><option>Otros</option></select>
+        <input id="gImporte" type="number" step="0.01" placeholder="Importe (€)">
+        <button id="btnAddGasto">Añadir gasto</button>
+      </div>
+
+      <div class="card">
         <h3>Documentos (facturas, fotos, PDF)</h3>
         <div id="dDocs"></div>
+        <select id="dCat" style="margin-top:8px"><option>Ticket</option><option>Factura</option><option>Foto de obra</option><option>Otro</option></select>
         <select id="dObraSel" style="margin-top:8px"><option value="">Sin obra</option></select>
-        <input id="dFile" type="file" accept="image/*,application/pdf" style="margin-top:6px">
+        <input id="dFile" type="file" style="margin-top:6px">
         <button id="btnUpload">Subir archivo</button>
         <p id="dMsg" class="err"></p>
       </div>
@@ -242,6 +255,22 @@ async function refrescarDetalle(){
   $('pObra').innerHTML = '<option value="">Sin obra asociada</option>' + obrasC.map(x => `<option value="${x.id}">${esc(x.nombre)}</option>`).join('');
   $('dObraSel').innerHTML = '<option value="">Sin obra</option>' + obrasC.map(x => `<option value="${x.id}">${esc(x.nombre)}</option>`).join('');
   $('dPres').innerHTML = (p.data||[]).length ? p.data.map(x => `<div class="row"><div><b>${esc(x.numero||'Sin número')}</b> <span class="chip">${esc(x.estado)}</span><div class="mut">${eur(x.importe)}</div></div><button class="sm sec" onclick="borrar('presupuestos','${x.id}')">Borrar</button></div>`).join('') : '<p class="mut">Sin presupuestos.</p>';
+  const pres = p.data||[];
+  $('dPres').innerHTML = pres.length ? pres.map(x => {
+    const iva = Number(x.iva_pct ?? 21), irpf = Number(x.irpf_pct ?? 24), base = Number(x.importe||0);
+    return `<div class="row" style="display:block">
+      <div style="display:flex;justify-content:space-between"><b>${esc(x.numero||'Sin número')}</b><span class="chip">${esc(x.estado)}</span></div>
+      <div class="mut">Base: ${eur(base)} · IVA a apartar (${iva}%): ${eur(base*iva/100)} · IRPF a apartar (${irpf}%): ${eur(base*irpf/100)}</div>
+      <div class="wrap" style="margin-top:6px"><input type="number" step="0.01" value="${iva}" id="iva-${x.id}" placeholder="IVA %"><input type="number" step="0.01" value="${irpf}" id="irpf-${x.id}" placeholder="IRPF %"></div>
+      <div class="wrap" style="margin-top:6px"><button class="sm sec" onclick="guardarPct('${x.id}')">Guardar %</button><button class="sm sec" onclick="borrar('presupuestos','${x.id}')">Borrar</button></div>
+    </div>`;
+  }).join('') : '<p class="mut">Sin presupuestos.</p>';
+
+  const gs = await sb.from('gastos').select('*').eq('cliente_id', cid).order('created_at',{ascending:false});
+  const gastos = gs.data||[];
+  $('gObra').innerHTML = '<option value="">Sin obra</option>' + obrasC.map(x => `<option value="${x.id}">${esc(x.nombre)}</option>`).join('');
+  $('dGastos').innerHTML = gastos.length ? gastos.map(g => `<div class="row"><div><b>${esc(g.concepto)}</b><div class="mut">${esc(g.categoria||'')} · ${esc(g.proveedor||'')} · ${eur(g.importe)}</div></div><button class="sm sec" onclick="borrarGasto('${g.id}')">Borrar</button></div>`).join('') + `<p><b>Total gastos: ${eur(gastos.reduce((s,g)=>s+Number(g.importe||0),0))}</b></p>` : '<p class="mut">Sin gastos.</p>';
+
   $('dDocs').innerHTML = (d.data||[]).length ? d.data.map(x => `<div class="row"><div><a href="#" onclick="abrirDoc('${x.id}');return false">${esc(x.nombre)}</a><div class="mut">${new Date(x.created_at).toLocaleDateString('es-ES')}</div></div><button class="sm sec" onclick="borrarDoc('${x.id}')">Borrar</button></div>`).join('') : '<p class="mut">Sin documentos.</p>';
 }
 $('btnBack').onclick = () => { $('s-detalle').classList.add('hide'); $('s-clientes').classList.remove('hide'); };
@@ -268,7 +297,7 @@ $('btnAddObra').onclick = async () => {
   $('oNombre').value=''; $('oDir').value=''; await loadAll(); refrescarDetalle();
 };
 $('btnAddPres').onclick = async () => {
-  await sb.from('presupuestos').insert({cliente_id:cur.id, obra_id:$('pObra').value||null, numero:$('pNum').value, importe:$('pImp').value||0});
+  await sb.from('presupuestos').insert({cliente_id:cur.id, obra_id:$('pObra').value||null, numero:$('pNum').value, importe:$('pImp').value||0, iva_pct:$('pIva').value||21, irpf_pct:$('pIrpf').value||24});
   $('pNum').value=''; $('pImp').value=''; refrescarDetalle();
 };
 
@@ -281,7 +310,7 @@ $('btnUpload').onclick = async () => {
   const ruta = `${user.id}/${cur.id}/${Date.now()}_${f.name.replace(/[^\w.\-]/g,'_')}`;
   const up = await sb.storage.from('documentos').upload(ruta, f, {contentType:f.type});
   if(up.error){ $('dMsg').textContent = 'Error al subir: ' + up.error.message; return; }
-  const ins = await sb.from('documentos').insert({cliente_id:cur.id, obra_id:$('dObraSel').value||null, nombre:f.name, ruta, tipo:f.type});
+  const ins = await sb.from('documentos').insert({cliente_id:cur.id, obra_id:$('dObraSel').value||null, nombre:f.name, ruta, tipo:f.type, categoria:$('dCat').value});
   if(ins.error){ $('dMsg').textContent = ins.error.message; return; }
   $('dFile').value=''; $('dMsg').className='ok'; $('dMsg').textContent='Archivo guardado.';
   refrescarDetalle();
@@ -297,6 +326,25 @@ async function borrarDoc(id){
   const {data} = await sb.from('documentos').select('ruta').eq('id',id).single();
   await sb.storage.from('documentos').remove([data.ruta]);
   await sb.from('documentos').delete().eq('id',id);
+  refrescarDetalle();
+}
+async function guardarPct(id){
+  const iva = Number($('iva-'+id).value), irpf = Number($('irpf-'+id).value);
+  const {error} = await sb.from('presupuestos').update({iva_pct:iva, irpf_pct:irpf}).eq('id',id);
+  if(error) alert(error.message); else refrescarDetalle();
+}
+async function anadirGasto(){
+  const concepto = $('gConcepto').value.trim();
+  if(!concepto){ alert('Pon un concepto.'); return; }
+  const {error} = await sb.from('gastos').insert({cliente_id:cur.id, obra_id:$('gObra').value||null, concepto, proveedor:$('gProveedor').value, categoria:$('gCat').value, importe:$('gImporte').value||0});
+  if(error){ alert(error.message); return; }
+  $('gConcepto').value=''; $('gProveedor').value=''; $('gImporte').value='';
+  refrescarDetalle();
+}
+$('btnAddGasto').onclick = anadirGasto;
+async function borrarGasto(id){
+  if(!confirm('¿Borrar este gasto?')) return;
+  await sb.from('gastos').delete().eq('id',id);
   refrescarDetalle();
 }
 async function borrar(tabla, id){
