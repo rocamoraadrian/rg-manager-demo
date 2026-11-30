@@ -478,8 +478,72 @@ $('btnEntrarCuenta').onclick = () => {
 
 /* ---------- LISTAS GLOBALES ---------- */
 async function renderTodasObras(){
-  const {data} = await sb.from('obras').select('*, clientes(nombre)').order('created_at',{ascending:false});
-  $('listObras').innerHTML = (data||[]).map(x => `<div class="row"><div><b>${esc(x.nombre)}</b><div class="mut">${esc(x.clientes?.nombre||'')}</div></div></div>`).join('') || '<p class="mut">Sin obras.</p>';
+  const [o, p, g, cb] = await Promise.all([
+    sb.from('obras').select('*, clientes(nombre)').order('created_at',{ascending:false}),
+    sb.from('presupuestos').select('*'),
+    sb.from('gastos').select('*'),
+    sb.from('cobros').select('*')
+  ]);
+  const obrasL = o.data||[], pres = p.data||[], gas = g.data||[], cobs = cb.data||[];
+  const sum = (arr, k) => arr.reduce((s,x) => s + Number(x[k]||0), 0);
+  let totalPend = 0;
+  const cards = obrasL.map(x => {
+    const ps = pres.filter(q => q.obra_id===x.id);
+    const base = sum(ps,'importe');
+    const iva = ps.reduce((s,q) => s + Number(q.importe||0)*Number(q.iva_pct ?? 21)/100, 0);
+    const irpf = ps.reduce((s,q) => s + Number(q.importe||0)*Number(q.irpf_pct ?? 24)/100, 0);
+    const gastosT = sum(gas.filter(q => q.obra_id===x.id),'importe');
+    const cobrado = sum(cobs.filter(q => q.obra_id===x.id),'importe');
+    const pend = base + iva - cobrado;
+    totalPend += pend;
+    return `<div class="card">
+      <h3>${esc(x.nombre)} <span class="chip">${esc(x.clientes?.nombre||'')}</span></h3>
+      <div class="row"><span>Presupuesto (sin IVA)</span><b>${eur(base)}</b></div>
+      <div class="row"><span>IVA a apartar</span><b>${eur(iva)}</b></div>
+      <div class="row"><span>IRPF a apartar</span><b>${eur(irpf)}</b></div>
+      <div class="row"><span>Gastos</span><b>${eur(gastosT)}</b></div>
+      <div class="row"><span>Cobrado</span><b>${eur(cobrado)}</b></div>
+      <div class="row"><span>Pendiente de cobro</span><b style="color:#9d431f">${eur(pend)}</b></div>
+      <div class="wrap" style="margin-top:8px">
+        <button class="sec sm" onclick="anadirCobro('${x.id}','${x.cliente_id}')">+ Cobro</button>
+        <button class="sec sm" onclick="subirFotoObra('${x.id}','${x.cliente_id}')">+ Fotos</button>
+        <button class="sec sm" onclick="verFotos('${x.id}')">Ver fotos</button>
+      </div>
+      <div id="fotos-${x.id}"></div>
+    </div>`;
+  }).join('');
+  $('listObras').innerHTML = `<div class="card"><h3>Pendiente total de cobro: <span style="color:#9d431f">${eur(totalPend)}</span></h3></div>` + (cards || '<p class="mut">Sin obras.</p>');
+}
+async function anadirCobro(obraId, clienteId){
+  const imp = prompt('Importe cobrado (€)');
+  if(!imp || isNaN(Number(imp))) return;
+  const concepto = prompt('Concepto (ej. anticipo, pago final)', 'Pago') || 'Pago';
+  const {error} = await sb.from('cobros').insert({obra_id:obraId, cliente_id:clienteId, concepto, importe:Number(imp)});
+  if(error) alert(error.message); else renderTodasObras();
+}
+function subirFotoObra(obraId, clienteId){
+  const inp = document.createElement('input');
+  inp.type = 'file'; inp.accept = 'image/*'; inp.multiple = true;
+  inp.onchange = async () => {
+    const {data:{user}} = await sb.auth.getUser();
+    for(const f of inp.files){
+      const ruta = `${user.id}/${clienteId}/${Date.now()}_${f.name.replace(/[^\w.\-]/g,'_')}`;
+      const up = await sb.storage.from('documentos').upload(ruta, f, {contentType:f.type});
+      if(up.error){ alert('Error al subir: ' + up.error.message); return; }
+      await sb.from('documentos').insert({cliente_id:clienteId, obra_id:obraId, nombre:f.name, ruta, tipo:f.type, categoria:'Foto de obra'});
+    }
+    renderTodasObras();
+  };
+  inp.click();
+}
+async function verFotos(obraId){
+  const box = $('fotos-'+obraId);
+  if(box.innerHTML){ box.innerHTML=''; return; }
+  const {data} = await sb.from('documentos').select('*').eq('obra_id',obraId).eq('categoria','Foto de obra').order('created_at');
+  if(!data || !data.length){ box.innerHTML = '<p class="mut">Sin fotos todavía.</p>'; return; }
+  const urls = await Promise.all(data.map(d => sb.storage.from('documentos').createSignedUrl(d.ruta, 600)));
+  box.innerHTML = '<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-top:8px">' +
+    urls.map(u => `<a href="${u.data?.signedUrl||'#'}" target="_blank"><img src="${u.data?.signedUrl||''}" style="width:100%;aspect-ratio:1;object-fit:cover;border-radius:6px"></a>`).join('') + '</div>';
 }
 async function renderTodosPres(){
   const {data} = await sb.from('presupuestos').select('*, clientes(nombre)').order('created_at',{ascending:false});
