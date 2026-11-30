@@ -156,6 +156,11 @@
         <h3>Nueva factura</h3>
         <select id="fCliente"><option value="">Elige cliente</option></select>
         <select id="fObra"><option value="">Sin obra</option></select>
+        <input id="fCliNif" placeholder="DNI o NIF del cliente">
+        <input id="fCliDir" placeholder="Dirección del cliente">
+        <input id="fObraDir" placeholder="Dirección de la obra">
+        <input id="fPago" placeholder="Forma de pago (ej. transferencia al nº de cuenta)">
+        <textarea id="fPie" rows="3" placeholder="Pie o notas (opcional)" style="width:100%;padding:11px;border:1px solid #c6c6cd;border-radius:8px;font-size:16px;margin-bottom:8px"></textarea>
         <input id="fFecha" type="date">
         <input id="fCon0" placeholder="Concepto 1"><input id="fImp0" type="number" step="0.01" placeholder="Importe 1 (€, sin IVA)">
         <input id="fCon1" placeholder="Concepto 2"><input id="fImp1" type="number" step="0.01" placeholder="Importe 2 (€)">
@@ -405,6 +410,7 @@ async function borrar(tabla, id){
 let facturasCache = [];
 async function cargarFacturasTab(){
   const {data:perf} = await sb.from('perfil').select('*').maybeSingle();
+  if(perf && !$('fPago').value && perf.iban) $('fPago').value = 'Factura a pagar por transferencia al nº de cuenta ' + perf.iban;
   if(perf){ $('fNombre').value=perf.nombre||''; $('fNif').value=perf.nif||''; $('fDir').value=perf.direccion||''; $('fEmail').value=perf.email||''; $('fTel').value=perf.telefono||''; $('fIban').value=perf.iban||''; }
   $('fCliente').innerHTML = '<option value="">Elige cliente</option>' + clientes.map(c => `<option value="${c.id}">${esc(c.nombre)}</option>`).join('');
   if(!$('fFecha').value) $('fFecha').value = new Date().toISOString().slice(0,10);
@@ -412,8 +418,10 @@ async function cargarFacturasTab(){
   facturasCache = data||[];
   $('listFact').innerHTML = facturasCache.length ? facturasCache.map(f => `<div class="row"><div><b>${esc(f.numero)}</b> · ${esc(f.cliente?.nombre||'')}<div class="mut">${esc(f.fecha)} · Total ${eur(f.total)}</div></div><button class="sm sec" onclick="imprimirFactura('${f.id}')">PDF</button></div>`).join('') : '<p class="mut">Sin facturas.</p>';
 }
+$('fObra').onchange = () => { const o = obras.find(x => x.id===$('fObra').value); $('fObraDir').value = o?.direccion || ''; };
 $('fCliente').onchange = () => {
   const cid = $('fCliente').value;
+  const cli = clientes.find(c => c.id===cid); $('fCliDir').value = cli?.direccion || '';
   $('fObra').innerHTML = '<option value="">Sin obra</option>' + obras.filter(o => o.cliente_id===cid).map(o => `<option value="${o.id}">${esc(o.nombre)}</option>`).join('');
 };
 $('btnPerfil').onclick = async () => {
@@ -438,7 +446,8 @@ $('btnFactura').onclick = async () => {
   const {data:prev} = await sb.from('facturas').select('numero').like('numero', `FAC-${year}-%`);
   const numero = `FAC-${year}-${String((prev?.length||0)+1).padStart(4,'0')}`;
   const {error} = await sb.from('facturas').insert({numero, fecha, cliente_id:cid, obra_id:$('fObra').value||null,
-    emisor, cliente:{nombre:cli.nombre, telefono:cli.telefono, email:cli.email, direccion:cli.direccion},
+    emisor, cliente:{nombre:cli.nombre, nif:$('fCliNif').value, telefono:cli.telefono, email:cli.email, direccion:$('fCliDir').value},
+    obra_dir:$('fObraDir').value, pago:$('fPago').value, pie:$('fPie').value,
     lineas, base, iva_pct:ivaPct, iva_importe:ivaImp, irpf_pct:irpfPct, irpf_importe:irpfImp, total});
   if(error){ $('fMsg').textContent = error.message; return; }
   for(let i=0;i<5;i++){ $('fCon'+i).value=''; $('fImp'+i).value=''; }
@@ -460,6 +469,40 @@ function imprimirFactura(id){
   ${Number(f.irpf_pct)>0 ? `<tr><td class="r">Retención IRPF ${f.irpf_pct}%</td><td class="r">-${eur(f.irpf_importe)}</td></tr>` : ''}
   <tr><td class="r"><b>Total</b></td><td class="r"><b>${eur(f.total)}</b></td></tr></table>
   ${e.iban ? `<p>Forma de pago: transferencia a ${esc(e.iban)}</p>` : ''}
+  <script>window.onload=()=>window.print();<\/script></body></html>`;
+  const w = window.open('', '_blank'); w.document.write(html); w.document.close();
+}
+
+/* Formato de factura (sustituye a la versión anterior) */
+function imprimirFactura(id){
+  const f = facturasCache.find(x => x.id===id); if(!f) return;
+  const e = f.emisor||{}, c = f.cliente||{};
+  const filas = (f.lineas||[]).map(l => `<tr><td>${esc(l.concepto)}</td><td class="r">${eur(l.importe)}</td></tr>`).join('');
+  const html = `<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><title>${esc(f.numero)}</title>
+  <style>
+    body{font-family:Arial,sans-serif;padding:28px;color:#111;font-size:13px}
+    .cab{display:flex;justify-content:space-between;gap:20px}
+    .bloque{border:1px solid #bbb;padding:10px;margin-top:10px}
+    table{width:100%;border-collapse:collapse;margin-top:14px}
+    th,td{border:1px solid #bbb;padding:7px;vertical-align:top}
+    th{background:#f2f2f2}
+    .r{text-align:right}
+    .tot td{font-weight:bold}
+    .pie{margin-top:16px;font-size:11px;color:#333;white-space:pre-line}
+  </style></head><body>
+  <div class="cab">
+    <div><b>${esc(e.nombre)}</b><br>NIF: ${esc(e.nif)}<br>${esc(e.direccion)}<br>${esc(e.email)} ${esc(e.telefono)}</div>
+    <div style="text-align:right"><b>Factura nº ${esc(f.numero)}</b><br>Fecha: ${esc(f.fecha)}</div>
+  </div>
+  <div class="bloque"><b>Cliente:</b> ${esc(c.nombre)}<br><b>NIF/DNI:</b> ${esc(c.nif)}<br><b>Dirección:</b> ${esc(c.direccion)}</div>
+  ${f.obra_dir ? `<div class="bloque"><b>Dirección de la obra:</b> ${esc(f.obra_dir)}</div>` : ''}
+  <table><tr><th style="text-align:left">Descripción</th><th class="r">Importe</th></tr>${filas}
+  <tr><td class="r">Base imponible</td><td class="r">${eur(f.base)}</td></tr>
+  <tr><td class="r">IVA ${f.iva_pct}%</td><td class="r">${eur(f.iva_importe)}</td></tr>
+  <tr><td class="r">Retención de IRPF ${f.irpf_pct}%</td><td class="r">-${eur(f.irpf_importe)}</td></tr>
+  <tr class="tot"><td class="r">TOTAL</td><td class="r">${eur(f.total)}</td></tr></table>
+  ${f.pago ? `<p>${esc(f.pago)}</p>` : ''}
+  ${f.pie ? `<div class="pie">${esc(f.pie)}</div>` : ''}
   <script>window.onload=()=>window.print();<\/script></body></html>`;
   const w = window.open('', '_blank'); w.document.write(html); w.document.close();
 }
