@@ -43,10 +43,7 @@
   <div class="card">
     <input id="email" type="email" placeholder="Correo electrónico" autocomplete="email">
     <input id="pass" type="password" placeholder="Contraseña (mínimo 6)" autocomplete="current-password">
-    <div class="wrap">
-      <button id="btnLogin">Entrar</button>
-      <button id="btnSignup" class="sec">Crear cuenta</button>
-    </div>
+    <button id="btnLogin">Entrar</button>
     <p id="authMsg" class="err"></p>
   </div>
 </section>
@@ -216,22 +213,16 @@ async function login(){
   if(error) $('authMsg').textContent = 'No se pudo entrar: ' + error.message;
   else location.reload();
 }
-async function signup(){
-  $('authMsg').textContent='';
-  const {data, error} = await sb.auth.signUp({email:$('email').value.trim(), password:$('pass').value});
-  if(error){ $('authMsg').textContent = 'Error: ' + error.message; return; }
-  $('authMsg').className='ok';
-  $('authMsg').textContent = data.session ? 'Cuenta creada.' : 'Cuenta creada. Revisa tu correo para confirmarla.';
-}
 $('btnLogin').onclick = login;
-$('btnSignup').onclick = signup;
 
-// Entrada sin registro: si no hay sesión, se crea un acceso anónimo automático.
+// Acceso solo con cuenta: las sesiones anónimas antiguas se cierran y se pide correo y contraseña.
 async function init(){
   const {data:{session}} = await sb.auth.getSession();
-  if(!session){
-    const {error} = await sb.auth.signInAnonymously();
-    if(error){ alert('No se pudo abrir la app: ' + error.message); return; }
+  if(session && session.user.is_anonymous){ await sb.auth.signOut(); }
+  const logueado = session && !session.user.is_anonymous;
+  if(!logueado){
+    $('auth').classList.remove('hide');
+    return;
   }
   $('auth').classList.add('hide');
   $('app').classList.remove('hide');
