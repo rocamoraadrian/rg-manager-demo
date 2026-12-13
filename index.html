@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#131b2e">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Crect width=%27100%27 height=%27100%27 rx=%2720%27 fill=%27%23131b2e%27/%3E%3Ctext x=%2750%27 y=%2768%27 font-size=%2752%27 text-anchor=%27middle%27 fill=%27%23fff%27 font-family=%27Arial%27 font-weight=%27bold%27%3ERG%3C/text%3E%3C/svg%3E">
 <title>RG Manager</title>
 <style>
   :root{--p:#131b2e;--acc:#9d431f;--bg:#f8f9ff;--card:#fff;--txt:#0b1c30;--mut:#45464d;--line:#e5eeff}
@@ -44,6 +45,7 @@
     <input id="email" type="email" placeholder="Correo electrónico" autocomplete="email">
     <input id="pass" type="password" placeholder="Contraseña (mínimo 6)" autocomplete="current-password">
     <button id="btnLogin">Entrar</button>
+    <button id="btnVolverApp" class="sec hide" style="margin-top:8px">← Volver a la app</button>
     <p id="authMsg" class="err"></p>
   </div>
 </section>
@@ -52,6 +54,7 @@
 <div id="app" class="hide">
   <header>
     <h1>RG Manager</h1>
+    <button id="btnSalir" class="sec sm">Salir</button>
   </header>
   <main>
 
@@ -60,8 +63,8 @@
       <div class="card">
         <h3>Nuevo cliente</h3>
         <input id="cNombre" placeholder="Nombre *">
-        <input id="cTel" placeholder="Teléfono">
-        <input id="cEmail" placeholder="Email">
+        <input id="cTel" type="tel" placeholder="Teléfono">
+        <input id="cEmail" type="email" placeholder="Email">
         <input id="cDir" placeholder="Dirección">
         <button id="btnAddCliente">Guardar cliente</button>
         <p id="cMsg" class="err"></p>
@@ -93,8 +96,8 @@
         <h3>Presupuestos</h3>
         <div id="dPres"></div>
         <input id="pNum" placeholder="Número (ej. P-001)" style="margin-top:8px">
-        <input id="pImp" type="number" step="0.01" placeholder="Importe base (€, sin IVA)">
-        <div class="wrap"><input id="pIva" type="number" step="0.01" placeholder="IVA %" value="21"><input id="pIrpf" type="number" step="0.01" placeholder="IRPF %" value="24"></div>
+        <input id="pImp" type="number" step="0.01" min="0" placeholder="Importe base (€, sin IVA)">
+        <div class="wrap"><input id="pIva" type="number" step="0.01" min="0" max="100" placeholder="IVA %" value="21"><input id="pIrpf" type="number" step="0.01" min="0" max="100" placeholder="IRPF %" value="24"></div>
         <select id="pObra"><option value="">Sin obra asociada</option></select>
         <button id="btnAddPres">Añadir presupuesto</button>
       </div>
@@ -106,7 +109,7 @@
         <input id="gConcepto" placeholder="Concepto (ej. cable, cambio de tubería)">
         <input id="gProveedor" placeholder="Proveedor o profesional">
         <select id="gCat"><option>Materiales</option><option>Electricista</option><option>Fontanero</option><option>Mano de obra</option><option>Otros</option></select>
-        <input id="gImporte" type="number" step="0.01" placeholder="Importe (€)">
+        <input id="gImporte" type="number" step="0.01" min="0" placeholder="Importe (€)">
         <button id="btnAddGasto">Añadir gasto</button>
       </div>
 
@@ -142,8 +145,8 @@
         <input id="fNombre" placeholder="Nombre o razón social">
         <input id="fNif" placeholder="NIF">
         <input id="fDir" placeholder="Dirección fiscal">
-        <input id="fEmail" placeholder="Email">
-        <input id="fTel" placeholder="Teléfono">
+        <input id="fEmail" type="email" placeholder="Email">
+        <input id="fTel" type="tel" placeholder="Teléfono">
         <input id="fIban" placeholder="IBAN (para transferencias)">
         <button id="btnPerfil">Guardar mis datos</button>
         <p id="fPerfilMsg" class="ok"></p>
@@ -159,12 +162,12 @@
         <input id="fPago" placeholder="Forma de pago (ej. transferencia al nº de cuenta)">
         <textarea id="fPie" rows="3" placeholder="Pie o notas (opcional)" style="width:100%;padding:11px;border:1px solid #c6c6cd;border-radius:8px;font-size:16px;margin-bottom:8px"></textarea>
         <input id="fFecha" type="date">
-        <input id="fCon0" placeholder="Concepto 1"><input id="fImp0" type="number" step="0.01" placeholder="Importe 1 (€, sin IVA)">
-        <input id="fCon1" placeholder="Concepto 2"><input id="fImp1" type="number" step="0.01" placeholder="Importe 2 (€)">
-        <input id="fCon2" placeholder="Concepto 3"><input id="fImp2" type="number" step="0.01" placeholder="Importe 3 (€)">
-        <input id="fCon3" placeholder="Concepto 4"><input id="fImp3" type="number" step="0.01" placeholder="Importe 4 (€)">
-        <input id="fCon4" placeholder="Concepto 5"><input id="fImp4" type="number" step="0.01" placeholder="Importe 5 (€)">
-        <div class="wrap"><input id="fIva" type="number" step="0.01" value="21" placeholder="IVA %"><input id="fIrpf" type="number" step="0.01" value="0" placeholder="Retención IRPF %"></div>
+        <input id="fCon0" placeholder="Concepto 1"><input id="fImp0" type="number" step="0.01" min="0" placeholder="Importe 1 (€, sin IVA)">
+        <input id="fCon1" placeholder="Concepto 2"><input id="fImp1" type="number" step="0.01" min="0" placeholder="Importe 2 (€)">
+        <input id="fCon2" placeholder="Concepto 3"><input id="fImp2" type="number" step="0.01" min="0" placeholder="Importe 3 (€)">
+        <input id="fCon3" placeholder="Concepto 4"><input id="fImp3" type="number" step="0.01" min="0" placeholder="Importe 4 (€)">
+        <input id="fCon4" placeholder="Concepto 5"><input id="fImp4" type="number" step="0.01" min="0" placeholder="Importe 5 (€)">
+        <div class="wrap"><input id="fIva" type="number" step="0.01" min="0" max="100" value="21" placeholder="IVA %"><input id="fIrpf" type="number" step="0.01" min="0" max="100" value="0" placeholder="Retención IRPF %"></div>
         <button id="btnFactura">Crear factura</button>
         <p id="fMsg" class="err"></p>
       </div>
@@ -176,8 +179,8 @@
       </div>
 
       <div class="card">
-        <h3>Mi cuenta (para entrar desde otro móvil)</h3>
-        <p class="mut">Pon un correo y una contraseña. Así tus datos quedan guardados en tu cuenta y podrás entrar desde cualquier móvil.</p>
+        <h3 id="cuentaTitulo">Mi cuenta (para entrar desde otro móvil)</h3>
+        <p class="mut" id="cuentaTexto">Pon un correo y una contraseña. Así tus datos quedan guardados en tu cuenta y podrás entrar desde cualquier móvil.</p>
         <input id="accEmail" type="email" placeholder="Correo electrónico">
         <input id="accPass" type="password" placeholder="Contraseña (mínimo 6)">
         <button id="btnAcceso">Guardar mi acceso</button>
@@ -199,31 +202,69 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="config.js"></script>
 <script>
+if(!window.supabase || typeof SUPABASE_URL === 'undefined' || typeof SUPABASE_KEY === 'undefined'){
+  document.getElementById('auth').classList.remove('hide');
+  document.getElementById('authMsg').textContent = 'No se pudo cargar la app. Revisa tu conexión y recarga la página.';
+  throw new Error('Supabase no cargó');
+}
 const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const eur = n => Number(n||0).toLocaleString('es-ES',{style:'currency',currency:'EUR'});
 let cur = null;      // cliente abierto
 let clientes = [], obras = [];
+let esAnonimo = false;
+const redondear = n => Math.round((Number(n) + Number.EPSILON) * 100) / 100;
+// Acepta importes escritos a la española: 1.500,50 / 1500,50 / 1500.50
+const numES = v => { const t = String(v ?? '').trim().replace(/\s|€/g,''); if(!t) return NaN;
+  return Number(t.includes(',') ? t.replace(/\./g,'').replace(',','.') : t); };
+const pctValido = n => Number.isFinite(n) && n >= 0 && n <= 100;
+const emailValido = e => !e || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e);
+const fechaLocal = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0'); };
+const fechaES = f => { const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(f||'')); return m ? `${m[3]}/${m[2]}/${m[1]}` : esc(f); };
+function mostrarMsg(id, texto, ok){ const el = $(id); el.className = ok ? 'ok' : 'err'; el.textContent = texto; }
+// Evita dobles envíos (doble clic = cliente/factura duplicados)
+async function conBoton(id, fn){ const b = $(id); if(b.disabled) return; b.disabled = true;
+  try{ await fn(); } finally{ b.disabled = false; } }
+const rutaSegura = (userId, clienteId, nombre) =>
+  `${userId}/${clienteId}/${Date.now()}_${Math.random().toString(36).slice(2,8)}_${nombre.replace(/[^\w.\-]/g,'_')}`;
 
 /* ---------- AUTH ---------- */
 async function login(){
   $('authMsg').textContent='';
-  const {error} = await sb.auth.signInWithPassword({email:$('email').value.trim(), password:$('pass').value});
-  if(error) $('authMsg').textContent = 'No se pudo entrar: ' + error.message;
-  else location.reload();
+  const email = $('email').value.trim();
+  if(!emailValido(email) || !email){ $('authMsg').textContent = 'Pon un correo válido.'; return; }
+  if(!$('pass').value){ $('authMsg').textContent = 'Pon tu contraseña.'; return; }
+  await conBoton('btnLogin', async () => {
+    const {error} = await sb.auth.signInWithPassword({email, password:$('pass').value});
+    if(error) $('authMsg').textContent = 'No se pudo entrar: ' + error.message;
+    else location.reload();
+  });
 }
 $('btnLogin').onclick = login;
+['email','pass'].forEach(id => $(id).addEventListener('keydown', e => { if(e.key === 'Enter') login(); }));
+$('btnVolverApp').onclick = () => { $('auth').classList.add('hide'); $('app').classList.remove('hide'); };
+$('btnSalir').onclick = async () => {
+  if(esAnonimo && !confirm('Estás en modo prueba sin cuenta. Si sales, perderás el acceso a los datos de prueba. ¿Salir igualmente?')) return;
+  await sb.auth.signOut();
+  location.reload();
+};
 
 // Acceso solo con cuenta: las sesiones anónimas antiguas se cierran y se pide correo y contraseña.
 async function init(){
-  const {data:{session}} = await sb.auth.getSession();
+  const {data:{session}, error} = await sb.auth.getSession();
+  if(error){ $('auth').classList.remove('hide'); $('authMsg').textContent = 'No se pudo comprobar tu sesión: ' + error.message; return; }
   if(session && session.user.is_anonymous){ await sb.auth.signOut(); }
   const logueado = session && !session.user.is_anonymous;
   if(!logueado){
     $('auth').classList.remove('hide');
     return;
   }
+  esAnonimo = false;
+  $('btnVolverApp').classList.remove('hide');
+  $('cuentaTitulo').textContent = 'Mi cuenta';
+  $('cuentaTexto').textContent = 'Ya tienes cuenta. Si quieres cambiar tu correo o tu contraseña, escribe los nuevos aquí.';
+  $('btnEntrarCuenta').classList.add('hide');
   $('auth').classList.add('hide');
   $('app').classList.remove('hide');
   loadAll();
@@ -249,6 +290,10 @@ async function loadAll(){
     sb.from('clientes').select('*').order('created_at',{ascending:false}),
     sb.from('obras').select('*').order('created_at',{ascending:false})
   ]);
+  if(c.error || o.error){
+    $('listClientes').innerHTML = '<p class="err">No se pudieron cargar los datos: ' + esc((c.error || o.error).message) + '</p>';
+    return;
+  }
   clientes = c.data || []; obras = o.data || [];
   renderClientes();
 }
@@ -262,209 +307,257 @@ function renderClientes(){
     $('btnEjemplo').onclick = cargarEjemplo;
     return;
   }
-  $('listClientes').innerHTML = clientes.length ? clientes.map(c => `
-    <div class="row" style="cursor:pointer" data-id="${c.id}">
+  $('listClientes').innerHTML = clientes.map(c => `
+    <div class="row" style="cursor:pointer" data-id="${esc(c.id)}">
       <div><b>${esc(c.nombre)}</b><div class="mut">${esc(c.telefono||'')} ${esc(c.direccion||'')}</div></div>
       <span class="chip">Abrir ›</span>
-    </div>`).join('') : '<p class="mut">Todavía no hay clientes.</p>';
+    </div>`).join('');
   document.querySelectorAll('#listClientes .row').forEach(r => r.onclick = () => abrirCliente(r.dataset.id));
 }
-$('btnAddCliente').onclick = async () => {
-  $('cMsg').textContent='';
+$('btnAddCliente').onclick = () => conBoton('btnAddCliente', async () => {
+  mostrarMsg('cMsg','',false);
   const nombre = $('cNombre').value.trim();
-  if(!nombre){ $('cMsg').textContent='Pon al menos el nombre.'; return; }
-  const {error} = await sb.from('clientes').insert({nombre, telefono:$('cTel').value, email:$('cEmail').value, direccion:$('cDir').value});
-  if(error){ $('cMsg').textContent = error.message; return; }
+  if(!nombre){ mostrarMsg('cMsg','Pon al menos el nombre.',false); return; }
+  if(!emailValido($('cEmail').value.trim())){ mostrarMsg('cMsg','El email no parece válido.',false); return; }
+  const {error} = await sb.from('clientes').insert({nombre, telefono:$('cTel').value.trim(), email:$('cEmail').value.trim(), direccion:$('cDir').value.trim()});
+  if(error){ mostrarMsg('cMsg',error.message,false); return; }
   ['cNombre','cTel','cEmail','cDir'].forEach(i => $(i).value='');
-  loadAll();
-};
+  await loadAll();
+});
 
 /* ---------- DETALLE ---------- */
 async function abrirCliente(id){
   cur = clientes.find(c => c.id===id);
+  if(!cur){ await loadAll(); return; }
   $('dNombre').textContent = cur.nombre;
   $('dInfo').textContent = [cur.telefono, cur.email, cur.direccion].filter(Boolean).join(' · ');
   $('s-clientes').classList.add('hide'); $('s-detalle').classList.remove('hide');
   await refrescarDetalle();
 }
 async function refrescarDetalle(){
+  if(!cur) return;
   const cid = cur.id;
   const [o, p, d] = await Promise.all([
     sb.from('obras').select('*').eq('cliente_id',cid).order('created_at',{ascending:false}),
     sb.from('presupuestos').select('*').eq('cliente_id',cid).order('created_at',{ascending:false}),
     sb.from('documentos').select('*').eq('cliente_id',cid).order('created_at',{ascending:false})
   ]);
+  const errDet = o.error || p.error || d.error;
+  if(errDet){ alert('No se pudo cargar el cliente: ' + errDet.message); return; }
   const obrasC = o.data||[];
-  $('dObras').innerHTML = obrasC.length ? obrasC.map(x => `<div class="row"><div><b>${esc(x.nombre)}</b><div class="mut">${esc(x.direccion||'')} · ${esc(x.estado)}</div></div><button class="sm sec" onclick="borrar('obras','${x.id}')">Borrar</button></div>`).join('') : '<p class="mut">Sin obras.</p>';
-  $('pObra').innerHTML = '<option value="">Sin obra asociada</option>' + obrasC.map(x => `<option value="${x.id}">${esc(x.nombre)}</option>`).join('');
-  $('dObraSel').innerHTML = '<option value="">Sin obra</option>' + obrasC.map(x => `<option value="${x.id}">${esc(x.nombre)}</option>`).join('');
-  $('dPres').innerHTML = (p.data||[]).length ? p.data.map(x => `<div class="row"><div><b>${esc(x.numero||'Sin número')}</b> <span class="chip">${esc(x.estado)}</span><div class="mut">${eur(x.importe)}</div></div><button class="sm sec" onclick="borrar('presupuestos','${x.id}')">Borrar</button></div>`).join('') : '<p class="mut">Sin presupuestos.</p>';
+  $('dObras').innerHTML = obrasC.length ? obrasC.map(x => `<div class="row"><div><b>${esc(x.nombre)}</b><div class="mut">${esc(x.direccion||'')} · ${esc(x.estado)}</div></div><button class="sm sec" onclick="borrar('obras','${esc(x.id)}')">Borrar</button></div>`).join('') : '<p class="mut">Sin obras.</p>';
+  $('pObra').innerHTML = '<option value="">Sin obra asociada</option>' + obrasC.map(x => `<option value="${esc(x.id)}">${esc(x.nombre)}</option>`).join('');
+  $('dObraSel').innerHTML = '<option value="">Sin obra</option>' + obrasC.map(x => `<option value="${esc(x.id)}">${esc(x.nombre)}</option>`).join('');
   const pres = p.data||[];
   $('dPres').innerHTML = pres.length ? pres.map(x => {
     const iva = Number(x.iva_pct ?? 21), irpf = Number(x.irpf_pct ?? 24), base = Number(x.importe||0);
     return `<div class="row" style="display:block">
       <div style="display:flex;justify-content:space-between"><b>${esc(x.numero||'Sin número')}</b><span class="chip">${esc(x.estado)}</span></div>
       <div class="mut">Base: ${eur(base)} · IVA a apartar (${iva}%): ${eur(base*iva/100)} · IRPF a apartar (${irpf}%): ${eur(base*irpf/100)}</div>
-      <div class="wrap" style="margin-top:6px"><input type="number" step="0.01" value="${iva}" id="iva-${x.id}" placeholder="IVA %"><input type="number" step="0.01" value="${irpf}" id="irpf-${x.id}" placeholder="IRPF %"></div>
-      <div class="wrap" style="margin-top:6px"><button class="sm sec" onclick="guardarPct('${x.id}')">Guardar %</button><button class="sm sec" onclick="borrar('presupuestos','${x.id}')">Borrar</button></div>
+      <div class="wrap" style="margin-top:6px"><input type="number" step="0.01" value="${iva}" id="iva-${esc(x.id)}" placeholder="IVA %"><input type="number" step="0.01" value="${irpf}" id="irpf-${esc(x.id)}" placeholder="IRPF %"></div>
+      <div class="wrap" style="margin-top:6px"><button class="sm sec" onclick="guardarPct('${esc(x.id)}')">Guardar %</button><button class="sm sec" onclick="borrar('presupuestos','${esc(x.id)}')">Borrar</button></div>
     </div>`;
   }).join('') : '<p class="mut">Sin presupuestos.</p>';
 
   const gs = await sb.from('gastos').select('*').eq('cliente_id', cid).order('created_at',{ascending:false});
+  if(gs.error){ alert('No se pudieron cargar los gastos: ' + gs.error.message); return; }
   const gastos = gs.data||[];
-  $('gObra').innerHTML = '<option value="">Sin obra</option>' + obrasC.map(x => `<option value="${x.id}">${esc(x.nombre)}</option>`).join('');
-  $('dGastos').innerHTML = gastos.length ? gastos.map(g => `<div class="row"><div><b>${esc(g.concepto)}</b><div class="mut">${esc(g.categoria||'')} · ${esc(g.proveedor||'')} · ${eur(g.importe)}</div></div><button class="sm sec" onclick="borrarGasto('${g.id}')">Borrar</button></div>`).join('') + `<p><b>Total gastos: ${eur(gastos.reduce((s,g)=>s+Number(g.importe||0),0))}</b></p>` : '<p class="mut">Sin gastos.</p>';
+  $('gObra').innerHTML = '<option value="">Sin obra</option>' + obrasC.map(x => `<option value="${esc(x.id)}">${esc(x.nombre)}</option>`).join('');
+  $('dGastos').innerHTML = gastos.length ? gastos.map(g => `<div class="row"><div><b>${esc(g.concepto)}</b><div class="mut">${esc(g.categoria||'')} · ${esc(g.proveedor||'')} · ${eur(g.importe)}</div></div><button class="sm sec" onclick="borrarGasto('${esc(g.id)}')">Borrar</button></div>`).join('') + `<p><b>Total gastos: ${eur(gastos.reduce((s,g)=>s+Number(g.importe||0),0))}</b></p>` : '<p class="mut">Sin gastos.</p>';
 
-  $('dDocs').innerHTML = (d.data||[]).length ? d.data.map(x => `<div class="row"><div><a href="#" onclick="abrirDoc('${x.id}');return false">${esc(x.nombre)}</a><div class="mut">${new Date(x.created_at).toLocaleDateString('es-ES')}</div></div><button class="sm sec" onclick="borrarDoc('${x.id}')">Borrar</button></div>`).join('') : '<p class="mut">Sin documentos.</p>';
+  $('dDocs').innerHTML = (d.data||[]).length ? d.data.map(x => `<div class="row"><div><a href="#" onclick="abrirDoc('${esc(x.id)}');return false">${esc(x.nombre)}</a><div class="mut">${new Date(x.created_at).toLocaleDateString('es-ES')}</div></div><button class="sm sec" onclick="borrarDoc('${esc(x.id)}')">Borrar</button></div>`).join('') : '<p class="mut">Sin documentos.</p>';
 }
 $('btnBack').onclick = () => { $('s-detalle').classList.add('hide'); $('s-clientes').classList.remove('hide'); };
 
 async function cargarEjemplo(){
   const {data:c, error} = await sb.from('clientes').insert({nombre:'Cliente de ejemplo', telefono:'600000000', email:'ejemplo@correo.com', direccion:'Calle Ejemplo 1'}).select().single();
   if(error){ alert('Error: ' + error.message); return; }
-  const {data:o} = await sb.from('obras').insert({cliente_id:c.id, nombre:'Reforma de baño (ejemplo)', direccion:'Calle Ejemplo 1', estado:'en_marcha'}).select().single();
-  await sb.from('presupuestos').insert({cliente_id:c.id, obra_id:o?.id||null, numero:'P-001', importe:1500, estado:'enviado'});
+  const {data:o, error:eObra} = await sb.from('obras').insert({cliente_id:c.id, nombre:'Reforma de baño (ejemplo)', direccion:'Calle Ejemplo 1', estado:'en_marcha'}).select().single();
+  if(eObra){ alert('Error creando la obra de ejemplo: ' + eObra.message); await loadAll(); return; }
+  const {error:ePres} = await sb.from('presupuestos').insert({cliente_id:c.id, obra_id:o?.id||null, numero:'P-001', importe:1500, estado:'enviado'});
+  if(ePres) alert('Error creando el presupuesto de ejemplo: ' + ePres.message);
   await loadAll();
 }
 async function borrarCliente(){
   if(!confirm('¿Borrar este cliente y todas sus obras, presupuestos y documentos?')) return;
-  const {data:docs} = await sb.from('documentos').select('ruta').eq('cliente_id',cur.id);
-  if(docs && docs.length) await sb.storage.from('documentos').remove(docs.map(d => d.ruta));
-  await sb.from('clientes').delete().eq('id',cur.id);
+  const {data:docs, error:eDocs} = await sb.from('documentos').select('ruta').eq('cliente_id',cur.id);
+  if(eDocs){ alert('No se pudo borrar: ' + eDocs.message); return; }
+  if(docs && docs.length){
+    const {error:eStorage} = await sb.storage.from('documentos').remove(docs.map(d => d.ruta));
+    if(eStorage){ alert('No se pudieron borrar los archivos: ' + eStorage.message); return; }
+  }
+  const {error} = await sb.from('clientes').delete().eq('id',cur.id);
+  if(error){ alert('No se pudo borrar el cliente: ' + error.message); return; }
+  cur = null;
   $('s-detalle').classList.add('hide'); $('s-clientes').classList.remove('hide');
   await loadAll();
 }
 
-$('btnAddObra').onclick = async () => {
-  if(!$('oNombre').value.trim()) return;
-  await sb.from('obras').insert({cliente_id:cur.id, nombre:$('oNombre').value.trim(), direccion:$('oDir').value});
-  $('oNombre').value=''; $('oDir').value=''; await loadAll(); refrescarDetalle();
-};
-$('btnAddPres').onclick = async () => {
-  await sb.from('presupuestos').insert({cliente_id:cur.id, obra_id:$('pObra').value||null, numero:$('pNum').value, importe:$('pImp').value||0, iva_pct:$('pIva').value||21, irpf_pct:$('pIrpf').value||24});
-  $('pNum').value=''; $('pImp').value=''; refrescarDetalle();
-};
+$('btnAddObra').onclick = () => conBoton('btnAddObra', async () => {
+  if(!cur) return;
+  if(!$('oNombre').value.trim()){ alert('Pon el nombre de la obra.'); return; }
+  const {error} = await sb.from('obras').insert({cliente_id:cur.id, nombre:$('oNombre').value.trim(), direccion:$('oDir').value.trim()});
+  if(error){ alert('No se pudo guardar la obra: ' + error.message); return; }
+  $('oNombre').value=''; $('oDir').value=''; await loadAll(); await refrescarDetalle();
+});
+$('btnAddPres').onclick = () => conBoton('btnAddPres', async () => {
+  if(!cur) return;
+  const importe = Number($('pImp').value), iva = $('pIva').value === '' ? 21 : Number($('pIva').value),
+        irpf = $('pIrpf').value === '' ? 24 : Number($('pIrpf').value);
+  if(!Number.isFinite(importe) || importe < 0){ alert('Pon un importe válido (0 o más).'); return; }
+  if(!pctValido(iva) || !pctValido(irpf)){ alert('IVA e IRPF deben estar entre 0 y 100.'); return; }
+  const {error} = await sb.from('presupuestos').insert({cliente_id:cur.id, obra_id:$('pObra').value||null, numero:$('pNum').value.trim(), importe:redondear(importe), iva_pct:iva, irpf_pct:irpf});
+  if(error){ alert('No se pudo guardar el presupuesto: ' + error.message); return; }
+  $('pNum').value=''; $('pImp').value=''; await refrescarDetalle();
+});
 
 /* ---------- DOCUMENTOS ---------- */
-$('btnUpload').onclick = async () => {
-  $('dMsg').textContent='';
+$('btnUpload').onclick = () => conBoton('btnUpload', async () => {
+  mostrarMsg('dMsg','',false);
   const f = $('dFile').files[0];
-  if(!f){ $('dMsg').textContent='Elige un archivo.'; return; }
+  if(!f){ mostrarMsg('dMsg','Elige un archivo.',false); return; }
+  if(!cur){ mostrarMsg('dMsg','Abre primero un cliente.',false); return; }
+  if(f.size > 50 * 1024 * 1024){ mostrarMsg('dMsg','El archivo pesa más de 50 MB.',false); return; }
   const {data:{user}} = await sb.auth.getUser();
-  const ruta = `${user.id}/${cur.id}/${Date.now()}_${f.name.replace(/[^\w.\-]/g,'_')}`;
+  if(!user){ mostrarMsg('dMsg','Tu sesión ha caducado. Vuelve a entrar.',false); return; }
+  const ruta = rutaSegura(user.id, cur.id, f.name);
   const up = await sb.storage.from('documentos').upload(ruta, f, {contentType:f.type});
-  if(up.error){ $('dMsg').textContent = 'Error al subir: ' + up.error.message; return; }
+  if(up.error){ mostrarMsg('dMsg','Error al subir: ' + up.error.message,false); return; }
   const ins = await sb.from('documentos').insert({cliente_id:cur.id, obra_id:$('dObraSel').value||null, nombre:f.name, ruta, tipo:f.type, categoria:$('dCat').value});
-  if(ins.error){ $('dMsg').textContent = ins.error.message; return; }
-  $('dFile').value=''; $('dMsg').className='ok'; $('dMsg').textContent='Archivo guardado.';
-  refrescarDetalle();
-};
+  if(ins.error){
+    await sb.storage.from('documentos').remove([ruta]);   // no dejar archivos huérfanos
+    mostrarMsg('dMsg',ins.error.message,false); return;
+  }
+  $('dFile').value=''; mostrarMsg('dMsg','Archivo guardado.',true);
+  await refrescarDetalle();
+});
 async function abrirDoc(id){
-  const {data} = await sb.from('documentos').select('ruta').eq('id',id).single();
+  const w = window.open('', '_blank');   // abrir ya: si se espera al servidor, el móvil lo bloquea
+  const {data, error:eDoc} = await sb.from('documentos').select('ruta').eq('id',id).single();
+  if(eDoc || !data){ if(w) w.close(); alert('No se encontró el documento.'); return; }
   const {data:s, error} = await sb.storage.from('documentos').createSignedUrl(data.ruta, 300);
-  if(error){ alert('No se pudo abrir: ' + error.message); return; }
-  window.open(s.signedUrl,'_blank');
+  if(error || !s?.signedUrl){ if(w) w.close(); alert('No se pudo abrir: ' + (error?.message || 'sin enlace')); return; }
+  if(w) w.location = s.signedUrl; else window.open(s.signedUrl,'_blank');
 }
 async function borrarDoc(id){
   if(!confirm('¿Borrar este documento?')) return;
-  const {data} = await sb.from('documentos').select('ruta').eq('id',id).single();
-  await sb.storage.from('documentos').remove([data.ruta]);
-  await sb.from('documentos').delete().eq('id',id);
-  refrescarDetalle();
+  const {data, error:eDoc} = await sb.from('documentos').select('ruta').eq('id',id).single();
+  if(eDoc || !data){ alert('No se encontró el documento.'); return; }
+  const {error:eStorage} = await sb.storage.from('documentos').remove([data.ruta]);
+  if(eStorage){ alert('No se pudo borrar el archivo: ' + eStorage.message); return; }
+  const {error} = await sb.from('documentos').delete().eq('id',id);
+  if(error){ alert('No se pudo borrar el documento: ' + error.message); return; }
+  await refrescarDetalle();
 }
 async function guardarPct(id){
   const iva = Number($('iva-'+id).value), irpf = Number($('irpf-'+id).value);
+  if(!pctValido(iva) || !pctValido(irpf)){ alert('IVA e IRPF deben estar entre 0 y 100.'); return; }
   const {error} = await sb.from('presupuestos').update({iva_pct:iva, irpf_pct:irpf}).eq('id',id);
-  if(error) alert(error.message); else refrescarDetalle();
+  if(error) alert(error.message); else await refrescarDetalle();
 }
 async function anadirGasto(){
+  if(!cur) return;
   const concepto = $('gConcepto').value.trim();
+  const importe = Number($('gImporte').value);
   if(!concepto){ alert('Pon un concepto.'); return; }
-  const {error} = await sb.from('gastos').insert({cliente_id:cur.id, obra_id:$('gObra').value||null, concepto, proveedor:$('gProveedor').value, categoria:$('gCat').value, importe:$('gImporte').value||0});
+  if(!Number.isFinite(importe) || importe <= 0){ alert('Pon un importe mayor que 0.'); return; }
+  const {error} = await sb.from('gastos').insert({cliente_id:cur.id, obra_id:$('gObra').value||null, concepto, proveedor:$('gProveedor').value.trim(), categoria:$('gCat').value, importe:redondear(importe)});
   if(error){ alert(error.message); return; }
   $('gConcepto').value=''; $('gProveedor').value=''; $('gImporte').value='';
-  refrescarDetalle();
+  await refrescarDetalle();
 }
-$('btnAddGasto').onclick = anadirGasto;
+$('btnAddGasto').onclick = () => conBoton('btnAddGasto', anadirGasto);
 async function borrarGasto(id){
   if(!confirm('¿Borrar este gasto?')) return;
-  await sb.from('gastos').delete().eq('id',id);
-  refrescarDetalle();
+  const {error} = await sb.from('gastos').delete().eq('id',id);
+  if(error){ alert('No se pudo borrar: ' + error.message); return; }
+  await refrescarDetalle();
 }
 async function borrar(tabla, id){
   if(!confirm('¿Borrar?')) return;
-  await sb.from(tabla).delete().eq('id',id);
-  await loadAll(); refrescarDetalle();
+  const {error} = await sb.from(tabla).delete().eq('id',id);
+  if(error){ alert('No se pudo borrar (puede tener datos asociados): ' + error.message); return; }
+  await loadAll(); await refrescarDetalle();
 }
 
 /* ---------- FACTURAS ---------- */
 let facturasCache = [];
+let perfilCargado = false;
 async function cargarFacturasTab(){
-  const {data:perf} = await sb.from('perfil').select('*').maybeSingle();
-  if(perf && !$('fPago').value && perf.iban) $('fPago').value = 'Factura a pagar por transferencia al nº de cuenta ' + perf.iban;
-  if(perf){ $('fNombre').value=perf.nombre||''; $('fNif').value=perf.nif||''; $('fDir').value=perf.direccion||''; $('fEmail').value=perf.email||''; $('fTel').value=perf.telefono||''; $('fIban').value=perf.iban||''; }
-  $('fCliente').innerHTML = '<option value="">Elige cliente</option>' + clientes.map(c => `<option value="${c.id}">${esc(c.nombre)}</option>`).join('');
-  if(!$('fFecha').value) $('fFecha').value = new Date().toISOString().slice(0,10);
-  const {data} = await sb.from('facturas').select('*').order('created_at',{ascending:false});
+  const {data:perf, error:ePerf} = await sb.from('perfil').select('*').maybeSingle();
+  if(ePerf){ mostrarMsg('fPerfilMsg','No se pudieron cargar tus datos: ' + ePerf.message,false); }
+  // Solo rellenar "Mis datos" la primera vez: si no, cada visita a la pestaña borra lo que estés escribiendo.
+  if(perf && !perfilCargado){
+    if(!$('fPago').value && perf.iban) $('fPago').value = 'Factura a pagar por transferencia al nº de cuenta ' + perf.iban;
+    $('fNombre').value=perf.nombre||''; $('fNif').value=perf.nif||''; $('fDir').value=perf.direccion||''; $('fEmail').value=perf.email||''; $('fTel').value=perf.telefono||''; $('fIban').value=perf.iban||'';
+    perfilCargado = true;
+  }
+  const cliSel = $('fCliente').value, obraSel = $('fObra').value;
+  $('fCliente').innerHTML = '<option value="">Elige cliente</option>' + clientes.map(c => `<option value="${esc(c.id)}">${esc(c.nombre)}</option>`).join('');
+  $('fCliente').value = cliSel;
+  $('fObra').innerHTML = '<option value="">Sin obra</option>' + obras.filter(o => o.cliente_id===cliSel).map(o => `<option value="${esc(o.id)}">${esc(o.nombre)}</option>`).join('');
+  $('fObra').value = obraSel;
+  if(!$('fFecha').value) $('fFecha').value = fechaLocal();
+  const {data, error} = await sb.from('facturas').select('*').order('created_at',{ascending:false});
+  if(error){ $('listFact').innerHTML = '<p class="err">No se pudieron cargar las facturas: ' + esc(error.message) + '</p>'; return; }
   facturasCache = data||[];
-  $('listFact').innerHTML = facturasCache.length ? facturasCache.map(f => `<div class="row"><div><b>${esc(f.numero)}</b> · ${esc(f.cliente?.nombre||'')}<div class="mut">${esc(f.fecha)} · Total ${eur(f.total)}</div></div><button class="sm sec" onclick="imprimirFactura('${f.id}')">PDF</button></div>`).join('') : '<p class="mut">Sin facturas.</p>';
+  $('listFact').innerHTML = facturasCache.length ? facturasCache.map(f => `<div class="row"><div><b>${esc(f.numero)}</b> · ${esc(f.cliente?.nombre||'')}<div class="mut">${fechaES(f.fecha)} · Total ${eur(f.total)}</div></div><button class="sm sec" onclick="imprimirFactura('${esc(f.id)}')">PDF</button></div>`).join('') : '<p class="mut">Sin facturas.</p>';
 }
 $('fObra').onchange = () => { const o = obras.find(x => x.id===$('fObra').value); $('fObraDir').value = o?.direccion || ''; };
 $('fCliente').onchange = () => {
   const cid = $('fCliente').value;
-  const cli = clientes.find(c => c.id===cid); $('fCliDir').value = cli?.direccion || '';
-  $('fObra').innerHTML = '<option value="">Sin obra</option>' + obras.filter(o => o.cliente_id===cid).map(o => `<option value="${o.id}">${esc(o.nombre)}</option>`).join('');
-};
-$('btnPerfil').onclick = async () => {
-  const {data:{user}} = await sb.auth.getUser();
-  const {error} = await sb.from('perfil').upsert({user_id:user.id, nombre:$('fNombre').value, nif:$('fNif').value, direccion:$('fDir').value, email:$('fEmail').value, telefono:$('fTel').value, iban:$('fIban').value}, {onConflict:'user_id'});
-  $('fPerfilMsg').textContent = error ? error.message : 'Datos guardados.';
-};
-$('btnFactura').onclick = async () => {
-  $('fMsg').textContent='';
-  const cid = $('fCliente').value;
-  if(!cid){ $('fMsg').textContent='Elige un cliente.'; return; }
-  const lineas = [0,1,2,3,4].map(i => ({concepto:$('fCon'+i).value.trim(), importe:Number($('fImp'+i).value||0)})).filter(l => l.concepto && l.importe);
-  if(!lineas.length){ $('fMsg').textContent='Añade al menos una línea.'; return; }
-  const {data:emisor} = await sb.from('perfil').select('*').maybeSingle();
-  if(!emisor || !emisor.nombre){ $('fMsg').textContent='Guarda primero "Mis datos".'; return; }
   const cli = clientes.find(c => c.id===cid);
-  const base = lineas.reduce((s,l) => s + l.importe, 0);
-  const ivaPct = Number($('fIva').value||0), irpfPct = Number($('fIrpf').value||0);
-  const ivaImp = base*ivaPct/100, irpfImp = base*irpfPct/100, total = base + ivaImp - irpfImp;
-  const fecha = $('fFecha').value || new Date().toISOString().slice(0,10);
+  $('fCliDir').value = cli?.direccion || '';
+  $('fCliNif').value = '';
+  $('fObraDir').value = '';
+  $('fObra').innerHTML = '<option value="">Sin obra</option>' + obras.filter(o => o.cliente_id===cid).map(o => `<option value="${esc(o.id)}">${esc(o.nombre)}</option>`).join('');
+};
+$('btnPerfil').onclick = () => conBoton('btnPerfil', async () => {
+  if(!emailValido($('fEmail').value.trim())){ mostrarMsg('fPerfilMsg','El email no parece válido.',false); return; }
+  const {data:{user}} = await sb.auth.getUser();
+  if(!user){ mostrarMsg('fPerfilMsg','Tu sesión ha caducado. Vuelve a entrar.',false); return; }
+  const {error} = await sb.from('perfil').upsert({user_id:user.id, nombre:$('fNombre').value.trim(), nif:$('fNif').value.trim(), direccion:$('fDir').value.trim(), email:$('fEmail').value.trim(), telefono:$('fTel').value.trim(), iban:$('fIban').value.trim()}, {onConflict:'user_id'});
+  if(!error) perfilCargado = true;
+  mostrarMsg('fPerfilMsg', error ? error.message : 'Datos guardados.', !error);
+});
+$('btnFactura').onclick = () => conBoton('btnFactura', async () => {
+  mostrarMsg('fMsg','',false);
+  const cid = $('fCliente').value;
+  if(!cid){ mostrarMsg('fMsg','Elige un cliente.',false); return; }
+  const filas = [0,1,2,3,4].map(i => ({concepto:$('fCon'+i).value.trim(), importe:$('fImp'+i).value === '' ? null : Number($('fImp'+i).value)}));
+  const incompleta = filas.find(l => (l.concepto && (l.importe === null || !(l.importe > 0))) || (!l.concepto && l.importe !== null));
+  if(incompleta){ mostrarMsg('fMsg','Cada línea necesita concepto e importe mayor que 0.',false); return; }
+  const lineas = filas.filter(l => l.concepto).map(l => ({concepto:l.concepto, importe:redondear(l.importe)}));
+  if(!lineas.length){ mostrarMsg('fMsg','Añade al menos una línea.',false); return; }
+  const ivaPct = $('fIva').value === '' ? 0 : Number($('fIva').value);
+  const irpfPct = $('fIrpf').value === '' ? 0 : Number($('fIrpf').value);
+  if(!pctValido(ivaPct) || !pctValido(irpfPct)){ mostrarMsg('fMsg','IVA e IRPF deben estar entre 0 y 100.',false); return; }
+  const {data:emisor, error:eEmisor} = await sb.from('perfil').select('*').maybeSingle();
+  if(eEmisor){ mostrarMsg('fMsg','No se pudieron cargar tus datos: ' + eEmisor.message,false); return; }
+  if(!emisor || !emisor.nombre){ mostrarMsg('fMsg','Guarda primero "Mis datos".',false); return; }
+  const cli = clientes.find(c => c.id===cid);
+  if(!cli){ mostrarMsg('fMsg','Ese cliente ya no existe. Recarga la app.',false); return; }
+  const base = redondear(lineas.reduce((s,l) => s + l.importe, 0));
+  const ivaImp = redondear(base*ivaPct/100), irpfImp = redondear(base*irpfPct/100);
+  const total = redondear(base + ivaImp - irpfImp);
+  const fecha = $('fFecha').value || fechaLocal();
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(fecha)){ mostrarMsg('fMsg','Pon una fecha válida.',false); return; }
   const year = fecha.slice(0,4);
-  const {data:prev} = await sb.from('facturas').select('numero').like('numero', `FAC-${year}-%`);
-  const numero = `FAC-${year}-${String((prev?.length||0)+1).padStart(4,'0')}`;
+  const {data:prev, error:ePrev} = await sb.from('facturas').select('numero').like('numero', `FAC-${year}-%`);
+  if(ePrev){ mostrarMsg('fMsg','No se pudo calcular el número de factura: ' + ePrev.message,false); return; }
+  // Siguiente número tras el mayor existente (contar facturas duplicaría números si hubiera huecos)
+  const maxNum = (prev||[]).reduce((m,f) => Math.max(m, parseInt(String(f.numero).split('-').pop(),10) || 0), 0);
+  const numero = `FAC-${year}-${String(maxNum+1).padStart(4,'0')}`;
   const {error} = await sb.from('facturas').insert({numero, fecha, cliente_id:cid, obra_id:$('fObra').value||null,
     emisor, cliente:{nombre:cli.nombre, nif:$('fCliNif').value, telefono:cli.telefono, email:cli.email, direccion:$('fCliDir').value},
     obra_dir:$('fObraDir').value, pago:$('fPago').value, pie:$('fPie').value,
     lineas, base, iva_pct:ivaPct, iva_importe:ivaImp, irpf_pct:irpfPct, irpf_importe:irpfImp, total});
-  if(error){ $('fMsg').textContent = error.message; return; }
+  if(error){ mostrarMsg('fMsg',error.message,false); return; }
   for(let i=0;i<5;i++){ $('fCon'+i).value=''; $('fImp'+i).value=''; }
-  $('fMsg').className='ok'; $('fMsg').textContent = 'Factura ' + numero + ' creada.';
-  cargarFacturasTab();
-};
-function imprimirFactura(id){
-  const f = facturasCache.find(x => x.id===id); if(!f) return;
-  const e = f.emisor||{}, c = f.cliente||{};
-  const filas = (f.lineas||[]).map(l => `<tr><td>${esc(l.concepto)}</td><td class="r">${eur(l.importe)}</td></tr>`).join('');
-  const html = `<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><title>${esc(f.numero)}</title>
-  <style>body{font-family:Arial,sans-serif;padding:30px;color:#111}table{width:100%;border-collapse:collapse;margin-top:20px}td,th{border-bottom:1px solid #ddd;padding:8px;vertical-align:top}h1{margin:0}.r{text-align:right}</style></head><body>
-  <h1>Factura ${esc(f.numero)}</h1><p>Fecha: ${esc(f.fecha)}</p>
-  <table><tr><td style="width:50%"><b>Emisor</b><br>${esc(e.nombre)}<br>NIF: ${esc(e.nif)}<br>${esc(e.direccion)}<br>${esc(e.email)} ${esc(e.telefono)}</td>
-  <td><b>Cliente</b><br>${esc(c.nombre)}<br>${esc(c.direccion)}<br>${esc(c.email)} ${esc(c.telefono)}</td></tr></table>
-  <table><tr><th style="text-align:left">Concepto</th><th class="r">Importe</th></tr>${filas}
-  <tr><td class="r">Base imponible</td><td class="r">${eur(f.base)}</td></tr>
-  <tr><td class="r">IVA ${f.iva_pct}%</td><td class="r">${eur(f.iva_importe)}</td></tr>
-  ${Number(f.irpf_pct)>0 ? `<tr><td class="r">Retención IRPF ${f.irpf_pct}%</td><td class="r">-${eur(f.irpf_importe)}</td></tr>` : ''}
-  <tr><td class="r"><b>Total</b></td><td class="r"><b>${eur(f.total)}</b></td></tr></table>
-  ${e.iban ? `<p>Forma de pago: transferencia a ${esc(e.iban)}</p>` : ''}
-  <script>window.onload=()=>window.print();<\/script></body></html>`;
-  const w = window.open('', '_blank'); w.document.write(html); w.document.close();
-}
-
-/* Formato de factura (sustituye a la versión anterior) */
+  mostrarMsg('fMsg','Factura ' + numero + ' creada.',true);
+  await cargarFacturasTab();
+});
+/* Imprimir factura en PDF */
 function imprimirFactura(id){
   const f = facturasCache.find(x => x.id===id); if(!f) return;
   const e = f.emisor||{}, c = f.cliente||{};
@@ -483,31 +576,35 @@ function imprimirFactura(id){
   </style></head><body>
   <div class="cab">
     <div><b>${esc(e.nombre)}</b><br>NIF: ${esc(e.nif)}<br>${esc(e.direccion)}<br>${esc(e.email)} ${esc(e.telefono)}</div>
-    <div style="text-align:right"><b>Factura nº ${esc(f.numero)}</b><br>Fecha: ${esc(f.fecha)}</div>
+    <div style="text-align:right"><b>Factura nº ${esc(f.numero)}</b><br>Fecha: ${fechaES(f.fecha)}</div>
   </div>
   <div class="bloque"><b>Cliente:</b> ${esc(c.nombre)}<br><b>NIF/DNI:</b> ${esc(c.nif)}<br><b>Dirección:</b> ${esc(c.direccion)}</div>
   ${f.obra_dir ? `<div class="bloque"><b>Dirección de la obra:</b> ${esc(f.obra_dir)}</div>` : ''}
   <table><tr><th style="text-align:left">Descripción</th><th class="r">Importe</th></tr>${filas}
   <tr><td class="r">Base imponible</td><td class="r">${eur(f.base)}</td></tr>
-  <tr><td class="r">IVA ${f.iva_pct}%</td><td class="r">${eur(f.iva_importe)}</td></tr>
-  <tr><td class="r">Retención de IRPF ${f.irpf_pct}%</td><td class="r">-${eur(f.irpf_importe)}</td></tr>
+  <tr><td class="r">IVA ${esc(f.iva_pct)}%</td><td class="r">${eur(f.iva_importe)}</td></tr>
+  ${Number(f.irpf_pct) > 0 ? `<tr><td class="r">Retención de IRPF ${esc(f.irpf_pct)}%</td><td class="r">-${eur(f.irpf_importe)}</td></tr>` : ''}
   <tr class="tot"><td class="r">TOTAL</td><td class="r">${eur(f.total)}</td></tr></table>
   ${f.pago ? `<p>${esc(f.pago)}</p>` : ''}
   ${f.pie ? `<div class="pie">${esc(f.pie)}</div>` : ''}
   <script>window.onload=()=>window.print();<\/script></body></html>`;
-  const w = window.open('', '_blank'); w.document.write(html); w.document.close();
+  const w = window.open('', '_blank');
+  if(!w){ alert('El navegador ha bloqueado la ventana de la factura. Permite las ventanas emergentes para esta página.'); return; }
+  w.document.write(html); w.document.close();
 }
 
 /* ---------- MI CUENTA ---------- */
-$('btnAcceso').onclick = async () => {
+$('btnAcceso').onclick = () => conBoton('btnAcceso', async () => {
   const email = $('accEmail').value.trim(), pass = $('accPass').value;
-  if(!email || pass.length < 6){ alert('Pon un correo y una contraseña de al menos 6 caracteres.'); return; }
+  if(!emailValido(email) || !email || pass.length < 6){ mostrarMsg('cuentaMsg','Pon un correo válido y una contraseña de al menos 6 caracteres.',false); return; }
   const {error} = await sb.auth.updateUser({email, password:pass});
-  $('cuentaMsg').textContent = error ? error.message : 'Revisa tu correo para confirmar. Después podrás entrar con ese correo y contraseña desde cualquier móvil.';
-};
+  mostrarMsg('cuentaMsg', error ? error.message : 'Revisa tu correo para confirmar. Después podrás entrar con ese correo y contraseña desde cualquier móvil.', !error);
+});
 $('btnEntrarCuenta').onclick = () => {
+  if(esAnonimo && !confirm('Si entras con otra cuenta, dejarás de ver los datos de esta sesión de prueba. ¿Continuar?')) return;
   $('app').classList.add('hide');
   $('auth').classList.remove('hide');
+  $('btnVolverApp').classList.remove('hide');
 };
 
 /* ---------- LISTAS GLOBALES ---------- */
@@ -518,6 +615,8 @@ async function renderTodasObras(){
     sb.from('gastos').select('*'),
     sb.from('cobros').select('*')
   ]);
+  const errObras = o.error || p.error || g.error || cb.error;
+  if(errObras){ $('listObras').innerHTML = '<p class="err">No se pudieron cargar las obras: ' + esc(errObras.message) + '</p>'; return; }
   const obrasL = o.data||[], pres = p.data||[], gas = g.data||[], cobs = cb.data||[];
   const sum = (arr, k) => arr.reduce((s,x) => s + Number(x[k]||0), 0);
   let totalPend = 0;
@@ -539,53 +638,65 @@ async function renderTodasObras(){
       <div class="row"><span>Cobrado</span><b>${eur(cobrado)}</b></div>
       <div class="row"><span>Pendiente de cobro</span><b style="color:#9d431f">${eur(pend)}</b></div>
       <div class="wrap" style="margin-top:8px">
-        <button class="sec sm" onclick="anadirCobro('${x.id}','${x.cliente_id}')">+ Cobro</button>
-        <button class="sec sm" onclick="subirFotoObra('${x.id}','${x.cliente_id}')">+ Fotos</button>
-        <button class="sec sm" onclick="verFotos('${x.id}')">Ver fotos</button>
+        <button class="sec sm" onclick="anadirCobro('${esc(x.id)}','${esc(x.cliente_id)}')">+ Cobro</button>
+        <button class="sec sm" onclick="subirFotoObra('${esc(x.id)}','${esc(x.cliente_id)}')">+ Fotos</button>
+        <button class="sec sm" onclick="verFotos('${esc(x.id)}')">Ver fotos</button>
       </div>
-      <div id="fotos-${x.id}"></div>
+      <div id="fotos-${esc(x.id)}"></div>
     </div>`;
   }).join('');
   $('listObras').innerHTML = `<div class="card"><h3>Pendiente total de cobro: <span style="color:#9d431f">${eur(totalPend)}</span></h3></div>` + (cards || '<p class="mut">Sin obras.</p>');
 }
 async function anadirCobro(obraId, clienteId){
   const imp = prompt('Importe cobrado (€)');
-  if(!imp || isNaN(Number(imp))) return;
-  const concepto = prompt('Concepto (ej. anticipo, pago final)', 'Pago') || 'Pago';
-  const {error} = await sb.from('cobros').insert({obra_id:obraId, cliente_id:clienteId, concepto, importe:Number(imp)});
-  if(error) alert(error.message); else renderTodasObras();
+  if(imp === null) return;
+  const importe = numES(imp);
+  if(!Number.isFinite(importe) || importe <= 0){ alert('Pon un importe válido mayor que 0 (ej. 1.500,50).'); return; }
+  const concepto = (prompt('Concepto (ej. anticipo, pago final)', 'Pago') || 'Pago').trim() || 'Pago';
+  const {error} = await sb.from('cobros').insert({obra_id:obraId, cliente_id:clienteId, concepto, importe:redondear(importe)});
+  if(error) alert(error.message); else await renderTodasObras();
 }
 function subirFotoObra(obraId, clienteId){
   const inp = document.createElement('input');
   inp.type = 'file'; inp.accept = 'image/*'; inp.multiple = true;
   inp.onchange = async () => {
     const {data:{user}} = await sb.auth.getUser();
+    if(!user){ alert('Tu sesión ha caducado. Vuelve a entrar.'); return; }
+    let fallos = 0;
     for(const f of inp.files){
-      const ruta = `${user.id}/${clienteId}/${Date.now()}_${f.name.replace(/[^\w.\-]/g,'_')}`;
+      if(f.size > 50 * 1024 * 1024){ fallos++; continue; }
+      const ruta = rutaSegura(user.id, clienteId, f.name);
       const up = await sb.storage.from('documentos').upload(ruta, f, {contentType:f.type});
-      if(up.error){ alert('Error al subir: ' + up.error.message); return; }
-      await sb.from('documentos').insert({cliente_id:clienteId, obra_id:obraId, nombre:f.name, ruta, tipo:f.type, categoria:'Foto de obra'});
+      if(up.error){ fallos++; continue; }
+      const ins = await sb.from('documentos').insert({cliente_id:clienteId, obra_id:obraId, nombre:f.name, ruta, tipo:f.type, categoria:'Foto de obra'});
+      if(ins.error){ await sb.storage.from('documentos').remove([ruta]); fallos++; }
     }
-    renderTodasObras();
+    if(fallos) alert(fallos + ' foto(s) no se pudieron subir.');
+    await renderTodasObras();
   };
   inp.click();
 }
 async function verFotos(obraId){
   const box = $('fotos-'+obraId);
   if(box.innerHTML){ box.innerHTML=''; return; }
-  const {data} = await sb.from('documentos').select('*').eq('obra_id',obraId).eq('categoria','Foto de obra').order('created_at');
+  const {data, error} = await sb.from('documentos').select('*').eq('obra_id',obraId).eq('categoria','Foto de obra').order('created_at');
+  if(error){ box.innerHTML = '<p class="err">No se pudieron cargar las fotos: ' + esc(error.message) + '</p>'; return; }
   if(!data || !data.length){ box.innerHTML = '<p class="mut">Sin fotos todavía.</p>'; return; }
   const urls = await Promise.all(data.map(d => sb.storage.from('documentos').createSignedUrl(d.ruta, 600)));
+  const buenas = urls.filter(u => u.data?.signedUrl);
+  if(!buenas.length){ box.innerHTML = '<p class="err">No se pudieron abrir las fotos.</p>'; return; }
   box.innerHTML = '<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-top:8px">' +
-    urls.map(u => `<a href="${u.data?.signedUrl||'#'}" target="_blank"><img src="${u.data?.signedUrl||''}" style="width:100%;aspect-ratio:1;object-fit:cover;border-radius:6px"></a>`).join('') + '</div>';
+    buenas.map(u => `<a href="${esc(u.data.signedUrl)}" target="_blank" rel="noopener"><img src="${esc(u.data.signedUrl)}" alt="Foto de obra" loading="lazy" style="width:100%;aspect-ratio:1;object-fit:cover;border-radius:6px"></a>`).join('') + '</div>';
 }
 async function renderTodosPres(){
-  const {data} = await sb.from('presupuestos').select('*, clientes(nombre)').order('created_at',{ascending:false});
+  const {data, error} = await sb.from('presupuestos').select('*, clientes(nombre)').order('created_at',{ascending:false});
+  if(error){ $('listPres').innerHTML = '<p class="err">No se pudieron cargar: ' + esc(error.message) + '</p>'; return; }
   $('listPres').innerHTML = (data||[]).map(x => `<div class="row"><div><b>${esc(x.numero||'Sin número')}</b> <span class="chip">${esc(x.estado)}</span><div class="mut">${esc(x.clientes?.nombre||'')} · ${eur(x.importe)}</div></div></div>`).join('') || '<p class="mut">Sin presupuestos.</p>';
 }
 async function renderTodosDocs(){
-  const {data} = await sb.from('documentos').select('*, clientes(nombre)').order('created_at',{ascending:false});
-  $('listDocs').innerHTML = (data||[]).map(x => `<div class="row"><div><a href="#" onclick="abrirDoc('${x.id}');return false">${esc(x.nombre)}</a><div class="mut">${esc(x.clientes?.nombre||'')}</div></div></div>`).join('') || '<p class="mut">Sin documentos.</p>';
+  const {data, error} = await sb.from('documentos').select('*, clientes(nombre)').order('created_at',{ascending:false});
+  if(error){ $('listDocs').innerHTML = '<p class="err">No se pudieron cargar: ' + esc(error.message) + '</p>'; return; }
+  $('listDocs').innerHTML = (data||[]).map(x => `<div class="row"><div><a href="#" onclick="abrirDoc('${esc(x.id)}');return false">${esc(x.nombre)}</a><div class="mut">${esc(x.clientes?.nombre||'')}</div></div></div>`).join('') || '<p class="mut">Sin documentos.</p>';
 }
 </script>
 </body>
